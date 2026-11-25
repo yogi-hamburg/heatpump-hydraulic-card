@@ -5804,7 +5804,7 @@
     const tanks = [...card.shadowRoot.querySelectorAll('rect.tank')];
     check(tanks.length === 1 && q(card, 'cs-tank')?.getAttribute('height') === '480', `one tall tank instead of two (${tanks.length} tanks)`);
     const titles = [...card.shadowRoot.querySelectorAll('.tank-title, .zone-title')].map((t) => t.textContent);
-    check(titles.includes('Kombispeicher') && titles.includes('Warmwasser') && titles.includes('Heizung') && !titles.includes('Puffer'), `title and zone titles (${titles.join(', ')})`);
+    check(!titles.includes('Kombispeicher') && titles.includes('Warmwasser') && titles.includes('Heizung') && !titles.includes('Puffer'), `zone titles with tank heading hidden by default (${titles.join(', ')})`);
     const stops = [...card.shadowRoot.querySelectorAll('#g-cs stop')];
     const offsets = stops.map((s) => parseFloat(s.getAttribute('offset')));
     check(stops.length === 5 && offsets.every((o, n) => !n || o > offsets[n - 1]) && stops.every((s) => /color-mix/.test(s.getAttribute('stop-color'))), `one gradient over the five sensors, top to bottom (${offsets.join(', ')})`);
@@ -7118,6 +7118,112 @@
     check(older.e.dhw_target === 'sensor.boiler_wwsettemp', `EMS-ESP: older ww names, the active setpoint wwsettemp first (${older.e.dhw_target})`);
     const selectedOnly = resolve({ 'number.boiler_dhw_seltemp': ['48', '°C'] });
     check(selectedOnly.e.dhw_target === 'number.boiler_dhw_seltemp', `EMS-ESP: without settemp the selected temperature stays the target (${selectedOnly.e.dhw_target})`);
+  }
+
+  // 24. Exhaust air heat pump, indoor unit enclosure + upstream supply heater, reverse flow, and generic manifolds (manifold_1..5)
+  {
+    const ehpDemo = setups.find((s) => s.name === 'Heat pump + Exhaust air HP + Manifolds');
+    check(!!ehpDemo, 'Heat pump + Exhaust air HP + Manifolds demo setup exists');
+    const cHeat = mount(ehpDemo.config, hassOf(toStates(ehpDemo.states('heat')))); await wait(20);
+    const root = cHeat.shadowRoot;
+    check(!!root.getElementById('exhaust-hp-box') && root.getElementById('exhaust-hp-fan').classList.contains('on'), 'exhaust air HP box and spinning fan rendered when exhaust_hp_* mapped');
+    check(root.getElementById('f-rl-common').classList.contains('on') && root.getElementById('f-exhaust-hp-rl').classList.contains('on')
+      && root.getElementById('f-exhaust-hp-vl').classList.contains('on') && !root.getElementById('f-rl').classList.contains('on')
+      && root.getElementById('f-vl').classList.contains('on') && root.getElementById('impeller-exhaust-hp').classList.contains('on'),
+      'exhaust air HP pre-heat loop animates while direct T-junction bypass stays idle');
+    check(!!root.querySelector('.indoor-unit') && root.querySelector('.indoor-title')?.textContent === 'Indoor unit', 'indoor unit enclosure rendered');
+    check(!!root.getElementById('heater-supply') && !root.getElementById('heater-inline') && /35\.1/.test(root.getElementById('t-supply-heater')?.textContent || ''),
+      'electric supply heater placed upstream of 3-way valve with supply heater temperature');
+    check(root.getElementById('t-mf-temp-1')?.textContent === '21.4 °C', `manifold_1 averages two temperature sensors (${root.getElementById('t-mf-temp-1')?.textContent})`);
+    check(root.getElementById('t-mf-status-1')?.textContent === '2/3 active' && root.getElementById('mf-v-1-0').classList.contains('on')
+      && root.getElementById('mf-v-1-1').classList.contains('on') && !root.getElementById('mf-v-1-2').classList.contains('on'),
+      'manifold_1 evaluates climate hvac_action heating and numeric > 0 valve sensors');
+    check(root.getElementById('f-mf-vl-1').classList.contains('on') && root.getElementById('f-mf-vl-2').classList.contains('on')
+      && !root.getElementById('f-mf-vl-3').classList.contains('on'), 'only manifolds with open valves animate');
+    let lastMoreInfo = null;
+    cHeat.addEventListener('hass-more-info', (ev) => { lastMoreInfo = ev.detail.entityId; });
+    root.getElementById('mf-v-1-1').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }));
+    root.getElementById('mf-v-1-1').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 0 }));
+    await wait(10);
+    check(lastMoreInfo === 'sensor.floor1_bedroom_valve', `clicking valve indicator opens its specific entity (${lastMoreInfo})`);
+    check(/^M .* A .* 1 1 .* Z$/.test(root.getElementById('mf-vp-1-1')?.getAttribute('d') || '')
+      && /65%/.test(root.getElementById('mf-vt-1-1')?.textContent || ''), 'numeric 65% valve draws clockwise pie slice (>50% large arc) with percentage tooltip');
+    check(root.getElementById('mf-vp-1-2')?.getAttribute('d') === '', 'inactive 0% valve leaves pie slice empty');
+    cHeat.remove();
+
+    // Valve click opens matching climate entity from temp[i] or explicit { valve, climate }
+    const cliStates = toStates({
+      'sensor.c_mode': 'heating', 'binary_sensor.c_comp': 'on', 'sensor.c_flow': ['35', '°C'], 'sensor.c_ret': ['30', '°C'], 'sensor.c_buf': ['34', '°C'],
+      'climate.room_a': { state: 'heat', attributes: { friendly_name: 'Room A', current_temperature: 21.5, temperature: 22.0, hvac_action: 'heating' } },
+      'climate.room_b': { state: 'heat', attributes: { friendly_name: 'Room B', current_temperature: 20.5, temperature: 21.0, hvac_action: 'idle' } },
+      'sensor.valve_a': ['45', '%'], 'sensor.valve_b': ['100', '%'],
+    });
+    const cliCard = mount({
+      buffer: true, power_sources: 'manual',
+      entities: {
+        mode: 'sensor.c_mode', compressor: 'binary_sensor.c_comp', flow: 'sensor.c_flow', return: 'sensor.c_ret', buffer_top: 'sensor.c_buf',
+        manifold_1: { title: 'Test', temp: ['climate.room_a', 'sensor.c_buf'], valves: ['sensor.valve_a', { valve: 'sensor.valve_b', climate: 'climate.room_b' }] },
+      },
+    }, hassOf(cliStates));
+    await wait(20);
+    let clickedId = null;
+    cliCard.addEventListener('hass-more-info', (ev) => { clickedId = ev.detail.entityId; });
+    cliCard.shadowRoot.getElementById('mf-v-1-0').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }));
+    cliCard.shadowRoot.getElementById('mf-v-1-0').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 0 }));
+    await wait(10);
+    check(clickedId === 'climate.room_a', `clicking valve dot 0 opens matching temp[0] climate entity (${clickedId})`);
+    cliCard.shadowRoot.getElementById('mf-v-1-1').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }));
+    cliCard.shadowRoot.getElementById('mf-v-1-1').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 0 }));
+    await wait(10);
+    check(clickedId === 'climate.room_b', `clicking { valve, climate } dot opens explicit climate entity (${clickedId})`);
+    check(/^M .* A .* 0 1 .* Z$/.test(cliCard.shadowRoot.getElementById('mf-vp-1-0')?.getAttribute('d') || '')
+      && /45%/.test(cliCard.shadowRoot.getElementById('mf-vt-1-0')?.textContent || ''), '45% valve draws <50% pie slice with 45% tooltip');
+    cliCard.remove();
+
+    const cDhw = mount(ehpDemo.config, hassOf(toStates(ehpDemo.states('dhw')))); await wait(20);
+    check(cDhw.shadowRoot.getElementById('heater-supply').classList.contains('on')
+      && cDhw.shadowRoot.getElementById('f-vl-dhw').classList.contains('on'), 'upstream supply heater glows on during DHW charge');
+    cDhw.remove();
+
+    const cDefrost = mount(ehpDemo.config, hassOf(toStates(ehpDemo.states('defrost')))); await wait(20);
+    check(cDefrost.shadowRoot.getElementById('f-vl').classList.contains('reverse')
+      && cDefrost.shadowRoot.getElementById('f-rl').classList.contains('reverse'), 'primary heat pump loop reverses animation during defrost');
+    cDefrost.remove();
+
+    const cIdle = mount(ehpDemo.config, hassOf(toStates(ehpDemo.states('idle')))); await wait(20);
+    check(cIdle.shadowRoot.getElementById('exhaust-hp-alarm').classList.contains('on')
+      && cIdle.shadowRoot.getElementById('chip-err').classList.contains('on'), 'non-zero exhaust_hp_alarm activates alarm dot and header error chip');
+    cIdle.remove();
+
+    // 5 manifolds with German default titles and standard 1000x560 viewBox
+    const fiveStates = toStates({
+      'sensor.m_mode': 'heating', 'binary_sensor.m_comp': 'on', 'sensor.m_flow': ['35', '°C'], 'sensor.m_ret': ['30', '°C'],
+      'sensor.m_buf': ['34', '°C'], 'sensor.m_t1': ['21', '°C'], 'binary_sensor.m_v1': 'on',
+    });
+    const fiveCfg = {
+      language: 'de', buffer: true, power_sources: 'manual',
+      entities: {
+        mode: 'sensor.m_mode', compressor: 'binary_sensor.m_comp', flow: 'sensor.m_flow', return: 'sensor.m_ret', buffer_top: 'sensor.m_buf',
+        manifold_1: { temp: 'sensor.m_t1', valves: ['binary_sensor.m_v1'] },
+        manifold_2: { temp: 'sensor.m_t1' }, manifold_3: { temp: 'sensor.m_t1' }, manifold_4: { temp: 'sensor.m_t1' }, manifold_5: { temp: 'sensor.m_t1' },
+      },
+    };
+    const cFive = mount(fiveCfg, hassOf(fiveStates)); await wait(20);
+    check(cFive.shadowRoot.getElementById('svg').getAttribute('viewBox') === '0 0 1000 560'
+      && cFive.shadowRoot.getElementById('t-mf-title-5')?.textContent === 'Heizkreisverteiler 5',
+      '5 manifolds fit inside standard 1000x560 viewBox with German default titles');
+    cFive.remove();
+
+    // Combined storage tank heading is hidden by default and configurable via tank_label / show_tank_label
+    const cDef = mount({ ...ehpDemo.config, storage: 'combined', language: 'de' }, hassOf(toStates(ehpDemo.states('heat')))); await wait(20);
+    check([...cDef.shadowRoot.querySelectorAll('.tank-title')].every((t) => t.textContent !== 'Kombispeicher'), 'combined tank heading is hidden by default');
+    cDef.remove();
+    const cCustom = mount({ ...ehpDemo.config, storage: 'combined', language: 'de', tank_label: 'Custom Combi' }, hassOf(toStates(ehpDemo.states('heat')))); await wait(20);
+    check([...cCustom.shadowRoot.querySelectorAll('.tank-title')].some((t) => t.textContent === 'Custom Combi'), 'tank_label renders custom heading above combined tank');
+    cCustom.remove();
+    const cShow = mount({ ...ehpDemo.config, storage: 'combined', language: 'de', show_tank_label: true }, hassOf(toStates(ehpDemo.states('heat')))); await wait(20);
+    check([...cShow.shadowRoot.querySelectorAll('.tank-title')].some((t) => t.textContent === 'Kombispeicher'), 'show_tank_label: true shows default localized heading');
+    cShow.remove();
   }
 
   log.push(`${checks} checks, ${fails.length} failed`);

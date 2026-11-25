@@ -72,6 +72,8 @@ function drawingCollisions(svg) {
   // front of the boiler box and may reach over the edge of the heat pump on a narrow card, where its halo keeps it readable.
   const bodies = [
     ['#hp-box', '.unit-title, .unit-status, .unit-val, .no-pre'],
+    ['rect.exhaust-hp-box', '.unit-title, .exhaust-hp-val'],
+    ['rect.manifold-box', '.mf-title, .mf-temp, .mf-sub'],
     ['rect.tank', '.tank-temp, .tank-sub, .on-tank, .series-title, #cs-tank ~ #t-dhw-mode'],
     ['rect.boiler-box', '.boiler-value'],
     ['rect.fws', '#t-dhw-top'],
@@ -87,7 +89,7 @@ function drawingCollisions(svg) {
   // Labels must not lie on a pipe: sample every visible pipe every 4 units along its stroke (the flow overlay runs on the same path).
   // A pipe runs under the appliances it connects (tank, series buffer, valve, pump); there it is hidden, and a label inside the
   // appliance does not lie on it.
-  const covers = [...svg.querySelectorAll('#hp-box, rect.tank, rect.boiler-box, rect.fws, circle.valve, circle.pump, rect.radiator, rect.column-rib, rect.collector')]
+  const covers = [...svg.querySelectorAll('#hp-box, rect.exhaust-hp-box, rect.manifold-box, rect.tank, rect.boiler-box, rect.fws, circle.valve, circle.pump, rect.radiator, rect.column-rib, rect.collector')]
     .filter(visible).map((el) => rootBox(el, svg));
   const covered = (x, y) => covers.some((c) => x > c.l && x < c.r && y > c.t && y < c.b);
   for (const pipe of svg.querySelectorAll('path.pipe')) {

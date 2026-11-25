@@ -1897,15 +1897,16 @@ const HFC_I18N = {
   en: {
     not_found: 'No entities of this preset found. Check the integration and the prefix, or open the card editor.',
     start: 'No supported heat pump integration found. Open the card editor to pick a preset or to map your entities.', start_link: 'Supported integrations',
-    title: 'Heat pump', heat_pump: 'Heat pump', boiler: 'Boiler', boiler_off: 'Boiler off', dhw: 'Hot water', buffer: 'Buffer', series_tank: 'Series buffer', combined_tank: 'Combined storage', heating_zone: 'Heating', fresh_water_station: 'Fresh-water station', heating_circuit: 'Heating circuit',
+    title: 'Heat pump', heat_pump: 'Heat pump', boiler: 'Boiler', boiler_off: 'Boiler off', exhaust_hp: 'Exhaust HP', exhaust_hp_air_in: 'Exhaust', exhaust_hp_air_out: 'Outlet', exhaust_hp_fan: 'Fan', exhaust_hp_pump: 'Pump', exhaust_hp_evap: 'Evap.', exhaust_hp_off: 'Off', exhaust_hp_alarm: 'Alarm', indoor_unit: 'Indoor unit', supply_heater: 'Supply heater', manifold: 'Manifold', circuits_active: '{a}/{n} active', circuits_count: '{a} active', circuits_closed: 'Closed', dhw: 'Hot water', buffer: 'Buffer', series_tank: 'Series buffer', combined_tank: 'Combined storage', heating_zone: 'Heating', fresh_water_station: 'Fresh-water station', heating_circuit: 'Heating circuit',
     house: 'Rooms', room: 'Room', room_target: 'Room target', humidity: 'Humidity', dew_point: 'Dew point', dew_margin: 'Dew-point margin', dew_warning: 'condensation risk', flow_short: 'Flow', comfort_below: 'below target', comfort_on: 'at target', comfort_above: 'above target', running: 'running', compressor_off: 'Compressor off', source_in: 'Air inlet', outdoor: 'Outdoor',
     energy_missing: 'Energy dashboard: no power sensor for {sources}; energy counters alone cannot show live flow.',
     brine_in: 'Brine in', brine_out: 'Brine out', well_in: 'Well in', well_out: 'Well out',
-    details: 'Details', sec_operation: 'Operation', sec_hydraulic: 'Hydraulic pressures', sec_refrigerant: 'Refrigerant circuit', sec_cutouts: 'Cut-outs (number of events)', sec_more: 'More',
+    details: 'Details', sec_operation: 'Operation', sec_exhaust_hp: 'Exhaust air heat pump', sec_hydraulic: 'Hydraulic pressures', sec_refrigerant: 'Refrigerant circuit', sec_cutouts: 'Cut-outs (number of events)', sec_more: 'More',
     diagnostic_copy: 'Copy diagnostic report', diagnostic_copied: 'Diagnostic report copied', diagnostic_failed: 'Could not copy diagnostic report',
     fullscreen_open: 'Open full screen', fullscreen_close: 'Close full screen',
     det: {
-      hours: 'Compressor hours', starts_total: 'Compressor starts total', aux_hours: 'Heater hours', aux_starts: 'Heater starts total', energy_total: 'Electricity total',
+      power: 'Power', hours: 'Compressor hours', starts_total: 'Compressor starts total', aux_hours: 'Heater hours', aux_starts: 'Heater starts total', energy_total: 'Electricity total',
+      supply_heater_temp: 'Supply heater temperature', exhaust_hp_pump: 'Exhaust HP pump', exhaust_hp_fan: 'Exhaust HP fan', exhaust_hp_flow: 'Exhaust HP flow', exhaust_hp_return: 'Exhaust HP return', exhaust_hp_air_in: 'Exhaust air', exhaust_hp_air_out: 'Outlet air', exhaust_hp_evap: 'Exhaust HP evaporator', exhaust_hp_alarm: 'Exhaust HP alarm',
       cutout_high_pressure: 'High-pressure cut-outs', cutout_low_pressure: 'Low-pressure cut-outs', cutout_temperature: 'Temperature cut-outs',
       env_energy: 'Environmental energy total', heat_total: 'Heat total', cop_total: 'COP total', compressor_speed: 'Compressor', evap_temp: 'Evaporation', cond_temp: 'Condensation',
       suction_temp: 'Suction gas', hot_gas: 'Hot gas', liquid_temp: 'Liquid line', low_pressure: 'Low pressure', high_pressure: 'High pressure',
@@ -1940,15 +1941,16 @@ const HFC_I18N = {
   de: {
     not_found: 'Keine Entitäten dieser Voreinstellung gefunden. Integration und Präfix prüfen oder den Karteneditor öffnen.',
     start: 'Keine unterstützte Wärmepumpen-Integration gefunden. Im Karteneditor eine Voreinstellung wählen oder die Entitäten selbst zuordnen.', start_link: 'Unterstützte Integrationen',
-    title: 'Wärmepumpe', heat_pump: 'Wärmepumpe', boiler: 'Heizkessel', boiler_off: 'Kessel aus', dhw: 'Warmwasser', buffer: 'Puffer', series_tank: 'Reihenpuffer', combined_tank: 'Kombispeicher', heating_zone: 'Heizung', fresh_water_station: 'Frischwasserstation', heating_circuit: 'Heizkreis',
+    title: 'Wärmepumpe', heat_pump: 'Wärmepumpe', boiler: 'Heizkessel', boiler_off: 'Kessel aus', exhaust_hp: 'Abluft-WP', exhaust_hp_air_in: 'Abluft', exhaust_hp_air_out: 'Fortluft', exhaust_hp_fan: 'Lüfter', exhaust_hp_pump: 'Pumpe', exhaust_hp_evap: 'Verdampfer', exhaust_hp_off: 'Aus', exhaust_hp_alarm: 'Störung', indoor_unit: 'Inneneinheit', supply_heater: 'Heizstab Vorlauf', manifold: 'Heizkreisverteiler', circuits_active: '{a}/{n} aktiv', circuits_count: '{a} aktiv', circuits_closed: 'Geschlossen', dhw: 'Warmwasser', buffer: 'Puffer', series_tank: 'Reihenpuffer', combined_tank: 'Kombispeicher', heating_zone: 'Heizung', fresh_water_station: 'Frischwasserstation', heating_circuit: 'Heizkreis',
     house: 'Wohnräume', room: 'Raum', room_target: 'Raum-Soll', humidity: 'Luftfeuchte', dew_point: 'Taupunkt', dew_margin: 'Taupunktabstand', dew_warning: 'Kondensationsgefahr', flow_short: 'VL', comfort_below: 'unter Soll', comfort_on: 'im Soll', comfort_above: 'über Soll', running: 'läuft', compressor_off: 'Verdichter aus', source_in: 'Luft-Eintritt', outdoor: 'Außen',
     energy_missing: 'Energie-Dashboard: kein Leistungssensor für {sources}; Energiezähler allein zeigen keinen aktuellen Fluss.',
     brine_in: 'Sole ein', brine_out: 'Sole aus', well_in: 'Brunnen ein', well_out: 'Brunnen aus',
-    details: 'Details', sec_operation: 'Betrieb', sec_hydraulic: 'Hydraulikdrücke', sec_refrigerant: 'Kältekreis', sec_cutouts: 'Abschaltungen (Anzahl der Ereignisse)', sec_more: 'Weitere',
+    details: 'Details', sec_operation: 'Betrieb', sec_exhaust_hp: 'Abluft-Wärmepumpe', sec_hydraulic: 'Hydraulikdrücke', sec_refrigerant: 'Kältekreis', sec_cutouts: 'Abschaltungen (Anzahl der Ereignisse)', sec_more: 'Weitere',
     diagnostic_copy: 'Diagnosebericht kopieren', diagnostic_copied: 'Diagnosebericht kopiert', diagnostic_failed: 'Diagnosebericht konnte nicht kopiert werden',
     fullscreen_open: 'Vollbild öffnen', fullscreen_close: 'Vollbild schließen',
     det: {
-      hours: 'Betriebsstunden Verdichter', starts_total: 'Verdichterstarts gesamt', aux_hours: 'Betriebsstunden Heizstab', aux_starts: 'Heizstab-Starts gesamt', energy_total: 'Strom gesamt',
+      power: 'Leistung', hours: 'Betriebsstunden Verdichter', starts_total: 'Verdichterstarts gesamt', aux_hours: 'Betriebsstunden Heizstab', aux_starts: 'Heizstab-Starts gesamt', energy_total: 'Strom gesamt',
+      supply_heater_temp: 'Vorlauf nach Heizstab', exhaust_hp_pump: 'Abluft-WP Pumpe', exhaust_hp_fan: 'Abluft-WP Lüfter', exhaust_hp_flow: 'Abluft-WP Vorlauf', exhaust_hp_return: 'Abluft-WP Rücklauf', exhaust_hp_air_in: 'Ablufttemperatur', exhaust_hp_air_out: 'Fortlufttemperatur', exhaust_hp_evap: 'Abluft-WP Verdampfer', exhaust_hp_alarm: 'Abluft-WP Störung',
       cutout_high_pressure: 'Hochdruck-Abschaltungen', cutout_low_pressure: 'Niederdruck-Abschaltungen', cutout_temperature: 'Temperatur-Abschaltungen',
       env_energy: 'Umweltenergie gesamt', heat_total: 'Wärme gesamt', cop_total: 'COP gesamt', compressor_speed: 'Verdichter', evap_temp: 'Verdampfung', cond_temp: 'Kondensation',
       suction_temp: 'Sauggas', hot_gas: 'Heißgas', liquid_temp: 'Flüssigkeitsleitung', low_pressure: 'Niederdruck', high_pressure: 'Hochdruck',
@@ -2304,7 +2306,13 @@ const HFC_EDITOR = {
     hc_underfloor: 'Underfloor heating', hc_radiator: 'Panel radiators', hc_column: 'Column radiators',
     brine_pressure_min: 'Brine pressure warning below', brine_pressure_crit: 'Brine pressure critical below', brine_pressure_max: 'Brine pressure warning above',
     hc_pressure_min: 'Heating pressure warning below', hc_pressure_crit: 'Heating pressure critical below', hc_pressure_max: 'Heating pressure warning above',
-    sec_hp: 'Heat pump', sec_boiler: 'Boiler / second heat generator', sec_storage: 'Storage', sec_hc: 'Heating circuit & house', sec_power: 'Power sources', sec_stats: 'Statistics',
+    sec_hp: 'Heat pump', sec_exhaust_hp: 'Exhaust air heat pump', sec_boiler: 'Boiler / second heat generator', sec_storage: 'Storage', sec_hc: 'Heating circuit & house', sec_power: 'Power sources', sec_stats: 'Statistics',
+    hp_name: 'Heat pump box label', exhaust_hp_name: 'Exhaust air heat pump label', indoor_unit: 'Indoor unit enclosure label',
+    heater_position: 'Auxiliary heater position', heater_pos_inline: 'Inside heat pump (default)', heater_pos_supply: 'On common supply upstream of valve',
+    supply_heater_temp: 'Temperature after electric supply heater (°C)',
+    exhaust_hp_pump: 'Exhaust HP pump speed / active state (% or on/off)', exhaust_hp_fan: 'Exhaust HP fan speed (% or rpm)',
+    exhaust_hp_flow: 'Exhaust HP condenser outlet / flow (°C)', exhaust_hp_return: 'Exhaust HP condenser inlet / return (°C)',
+    exhaust_hp_air_in: 'Exhaust air inlet temperature (°C)', exhaust_hp_air_out: 'Exhaust air outlet temperature (°C)', exhaust_hp_evap: 'Exhaust HP evaporator temperature (°C)', exhaust_hp_alarm: 'Exhaust HP alarm code',
     mode: 'Operating mode (state text)', status: 'Status / sub-state (text)', compressor: 'Compressor running (on/off, or frequency / speed above 0)', defrost: 'Defrost active (on/off)', fan_speed: 'Fan speed (rpm, or on/off)', power: 'Electrical power of the heat pump (W or kW)',
     heat: 'Heat output (kW or W)', flow: 'Heat pump flow temperature (°C)', return: 'Heat pump return temperature (°C)', volume: 'Flow rate of the heat pump loop (l/h or l/min, primary pump)', primary_pump_state: 'Primary pump running (on/off; default: from the flow rate)',
     boiler_state: 'Boiler running (on/off, or a power above 0)', boiler_power: 'Boiler output (W or kW)', boiler_flow: 'Boiler flow temperature (°C)',
@@ -2406,7 +2414,13 @@ const HFC_EDITOR = {
     hc_underfloor: 'Flächenheizung', hc_radiator: 'Plattenheizkörper', hc_column: 'Gliederheizkörper',
     brine_pressure_min: 'Soledruck Warnung unter', brine_pressure_crit: 'Soledruck kritisch unter', brine_pressure_max: 'Soledruck Warnung über',
     hc_pressure_min: 'Heizungsdruck Warnung unter', hc_pressure_crit: 'Heizungsdruck kritisch unter', hc_pressure_max: 'Heizungsdruck Warnung über',
-    sec_hp: 'Wärmepumpe', sec_boiler: 'Heizkessel / zweiter Wärmeerzeuger', sec_storage: 'Speicher', sec_hc: 'Heizkreis & Haus', sec_power: 'Stromquellen', sec_stats: 'Kennzahlen',
+    sec_hp: 'Wärmepumpe', sec_exhaust_hp: 'Abluft-Wärmepumpe', sec_boiler: 'Heizkessel / zweiter Wärmeerzeuger', sec_storage: 'Speicher', sec_hc: 'Heizkreis & Haus', sec_power: 'Stromquellen', sec_stats: 'Kennzahlen',
+    hp_name: 'Beschriftung Wärmepumpe', exhaust_hp_name: 'Beschriftung Abluft-Wärmepumpe', indoor_unit: 'Beschriftung Inneneinheit',
+    heater_position: 'Position Zusatzheizung', heater_pos_inline: 'In der Wärmepumpe (Standard)', heater_pos_supply: 'Im gemeinsamen Vorlauf vor dem Umschaltventil',
+    supply_heater_temp: 'Vorlauftemperatur nach Heizstab (°C)',
+    exhaust_hp_pump: 'Abluft-WP Pumpendrehzahl / aktiv (% oder ein/aus)', exhaust_hp_fan: 'Abluft-WP Lüfterdrehzahl (% oder U/min)',
+    exhaust_hp_flow: 'Abluft-WP Kondensator-Ausgang / Vorlauf (°C)', exhaust_hp_return: 'Abluft-WP Kondensator-Eingang / Rücklauf (°C)',
+    exhaust_hp_air_in: 'Ablufttemperatur (°C)', exhaust_hp_air_out: 'Fortlufttemperatur (°C)', exhaust_hp_evap: 'Abluft-WP Verdampfertemperatur (°C)', exhaust_hp_alarm: 'Abluft-WP Störungscode',
     mode: 'Betriebsart (Statustext)', status: 'Status / Unterzustand (Text)', compressor: 'Verdichter läuft (ein/aus, oder Frequenz / Drehzahl über 0)', defrost: 'Abtauen aktiv (ein/aus)', fan_speed: 'Lüfterdrehzahl (U/min, oder ein/aus)', power: 'Elektrische Leistungsaufnahme der Wärmepumpe (W oder kW)',
     heat: 'Wärmeleistung (kW oder W)', flow: 'Vorlauftemperatur der Wärmepumpe (°C)', return: 'Rücklauftemperatur der Wärmepumpe (°C)', volume: 'Volumenstrom Wärmepumpenkreis (l/h oder l/min, Primärpumpe)', primary_pump_state: 'Primärpumpe läuft (ein/aus; Standard: aus dem Volumenstrom)',
     boiler_state: 'Heizkessel läuft (ein/aus, oder Leistung über 0)', boiler_power: 'Kesselleistung (W oder kW)', boiler_flow: 'Kessel-Vorlauftemperatur (°C)',
@@ -2913,6 +2927,10 @@ const HFC_EDITOR = {
 
 // Heating circuits the card can draw; circuit 1 uses the plain hc_ keys, circuits 2 to 6 hc2_ to hc6_.
 const HFC_MAX_HC = 6;
+const HFC_MAX_MANIFOLDS = 5;
+const HFC_MANIFOLD_KEYS = Array.from({ length: HFC_MAX_MANIFOLDS }, (_, n) => `manifold_${n + 1}`);
+const HFC_EXHAUST_HP_KEYS = ['exhaust_hp_pump', 'exhaust_hp_fan', 'exhaust_hp_flow', 'exhaust_hp_return', 'exhaust_hp_air_in', 'exhaust_hp_air_out', 'exhaust_hp_evap', 'exhaust_hp_alarm'];
+const HFC_HEATER_POSITIONS = ['inline', 'supply'];
 // Entities that make a preset match useful; the best match is the preset that finds most of them live (#143).
 const HFC_CORE_KEYS = ['mode', 'compressor', 'power', 'flow', 'return', 'dhw_top'];
 const hfcHcCount = (config) => Math.min(Math.max(Math.round(+config?.hc_count) || 1, 1), HFC_MAX_HC);
@@ -2943,7 +2961,8 @@ const hfcMeanKey = (key) => /^(hc[2-6]_)?room(_humidity)?$/.test(key);
 const hfcCompressorOn = (s) => ['on', 'true', 'open', 'ein', 'running', 'starting'].includes(String(s ?? '').trim().toLowerCase()) || parseFloat(s) > 0;
 
 const HFC_ENTITY_GROUPS = {
-  sec_hp: ['mode', 'status', 'compressor', 'fan_speed', 'defrost', 'power', 'heat', 'flow', 'return', 'volume', 'primary_pump_state', 'source_volume', 'source_in', 'source_out', 'brine_pressure', 'outdoor', 'valve', 'heater', 'pv_boost', 'sg_ready'],
+  sec_hp: ['mode', 'status', 'compressor', 'fan_speed', 'defrost', 'power', 'heat', 'flow', 'return', 'volume', 'primary_pump_state', 'source_volume', 'source_in', 'source_out', 'brine_pressure', 'outdoor', 'valve', 'heater', 'supply_heater_temp', 'pv_boost', 'sg_ready'],
+  sec_exhaust_hp: HFC_EXHAUST_HP_KEYS,
   sec_boiler: ['boiler_state', 'boiler_power', 'boiler_flow'],
   sec_storage: ['dhw_top', 'dhw_middle', 'dhw_bottom', 'dhw_target', 'dhw_mode', 'circulation', 'circulation_start', 'circulation_end', 'circulation_schedule', 'dhw_loss_sensor', 'dhw_heater', 'dhw_heater_top', 'dhw_heater_middle', 'dhw_heater_bottom', 'buffer_top', 'buffer_middle', 'buffer_bottom', 'buffer_mode', 'buffer_heater', 'buffer_heater_top', 'buffer_heater_middle', 'buffer_heater_bottom', 'bypass_valve', 'solar_collector', 'solar_pump'],
   sec_hc: ['hc_flow', 'hc_return', 'hc_setpoint', 'hc_mode', 'hc_pump', 'hc_volume', 'hc_curve_offset', 'hc_mixer', 'hc_mixer_opening', 'hc_mixer_closing', 'hc_pressure', 'room', 'room_target', 'room_humidity', 'dew_point', 'program'],
@@ -2962,7 +2981,7 @@ const HFC_ENTITY_GROUPS = {
 const HFC_DIAGNOSTIC_KEYS = [...new Set(Object.values(HFC_ENTITY_GROUPS).flat())];
 // Editor (#193): the fields a group shows before "More fields" (circuits 2 to 6 use those of circuit 1), and the fields of a brine
 // or well loop, which an air heat pump does not have.
-const HFC_CORE_FIELDS = ['mode', 'compressor', 'power', 'heat', 'flow', 'return', 'volume', 'outdoor', 'valve', 'boiler_state', 'boiler_power', 'boiler_flow', 'dhw_top', 'dhw_target',
+const HFC_CORE_FIELDS = ['mode', 'compressor', 'power', 'heat', 'flow', 'return', 'volume', 'outdoor', 'valve', 'exhaust_hp_pump', 'exhaust_hp_fan', 'exhaust_hp_flow', 'exhaust_hp_return', 'exhaust_hp_air_in', 'boiler_state', 'boiler_power', 'boiler_flow', 'dhw_top', 'dhw_target',
   'hc_flow', 'hc_return', 'hc_pump', 'room'];
 const HFC_SOURCE_KEYS = ['source_volume', 'source_out', 'brine_pressure'];
 // Entity domains usable as quick controls and the service each one calls.
@@ -2999,7 +3018,7 @@ const HFC_KINDS = {
 };
 // Keys of circuits 2 to 6 use the kind of circuit 1 (hc2_flow → hc_flow, hc2_room → room); keys not listed are not checked.
 const HFC_KEY_KINDS = Object.fromEntries(Object.entries({
-  temperature: ['flow', 'return', 'source_in', 'source_out', 'outdoor', 'boiler_flow', 'dhw_top', 'dhw_middle', 'dhw_bottom', 'dhw_target', 'dhw_loss_sensor', 'buffer_top', 'buffer_middle',
+  temperature: ['flow', 'return', 'source_in', 'source_out', 'outdoor', 'boiler_flow', 'supply_heater_temp', 'exhaust_hp_flow', 'exhaust_hp_return', 'exhaust_hp_air_in', 'exhaust_hp_air_out', 'exhaust_hp_evap', 'dhw_top', 'dhw_middle', 'dhw_bottom', 'dhw_target', 'dhw_loss_sensor', 'buffer_top', 'buffer_middle',
     'buffer_bottom', 'solar_collector', 'hc_flow', 'hc_return', 'hc_setpoint', 'room', 'room_target', 'dew_point', 'evap_temp', 'cond_temp', 'suction_temp', 'hot_gas', 'liquid_temp'],
   offset: ['hc_curve_offset', 'superheat', 'subcooling'],
   power: ['power', 'heat', 'boiler_power', 'pv', 'battery', 'grid'],
@@ -3010,11 +3029,11 @@ const HFC_KEY_KINDS = Object.fromEntries(Object.entries({
   percent: ['pv_share_today', 'hc_mixer', 'room_humidity'],
   counter: ['starts_total', 'starts_today', 'aux_starts', 'cutout_high_pressure', 'cutout_low_pressure', 'cutout_temperature'],
   ratio: ['cop_heating_today', 'cop_dhw_today'],
-  speed: ['compressor', 'fan_speed', 'compressor_speed'],
+  speed: ['compressor', 'fan_speed', 'compressor_speed', 'exhaust_hp_pump', 'exhaust_hp_fan'],
   onoff: ['defrost', 'circulation', 'hc_pump', 'primary_pump_state', 'hc_mixer_opening', 'hc_mixer_closing', 'solar_pump', 'bypass_valve'],
   onoff_power: ['heater', 'boiler_state', ...HFC_TANK_HEATERS, 'pv_boost'],
   valve: ['valve'],
-  text: ['mode', 'status', 'dhw_mode', 'buffer_mode', 'hc_mode', 'program', 'sg_ready'],
+  text: ['mode', 'status', 'dhw_mode', 'buffer_mode', 'hc_mode', 'program', 'sg_ready', 'exhaust_hp_alarm'],
   time: ['circulation_start', 'circulation_end'],
   schedule: ['circulation_schedule'],
 }).flatMap(([kind, keys]) => keys.map((key) => [key, kind])));
@@ -3074,7 +3093,7 @@ const HFC_VALVE_SIDES = { dhw: 'dhw', 'hot water': 'dhw', hot_water: 'dhw', hotw
 const hfcValveSide = (v) => HFC_VALVE_SIDES[String(v ?? '').trim().toLowerCase()];
 // Options that place or size labels of the schematic, listed in the diagnostic report (#395): scripts/report-fixture.mjs turns a
 // report into a test case.
-const HFC_DRAWING_KEYS = ['title', 'hc_type', 'hc2_type', 'hc3_type', 'hc4_type', 'hc5_type', 'hc6_type', 'hc_name', 'hc2_name', 'hc3_name', 'hc4_name',
+const HFC_DRAWING_KEYS = ['title', 'hp_name', 'exhaust_hp_name', 'indoor_unit', 'tank_label', 'show_tank_label', 'heater_position', 'hc_type', 'hc2_type', 'hc3_type', 'hc4_type', 'hc5_type', 'hc6_type', 'hc_name', 'hc2_name', 'hc3_name', 'hc4_name',
   'hc5_name', 'hc6_name', 'unit_style', 'unit_size', 'source_spread', 'narrow_values', 'buffer_values', 'timeline'];
 // Value maps of a preset or the configuration, listed in the diagnostic report.
 const HFC_MAP_KEYS = ['valve_map', 'mode_map', 'dhw_mode_map', 'buffer_mode_map', 'hc_mode_map', 'program_map', 'sg_ready_map', 'heater_map'];
@@ -3461,6 +3480,10 @@ class HeatpumpFlowCard extends HTMLElement {
               ...(config && config.storage === 'combined' ? [] : [{ name: 'buffer', selector: { boolean: {} } }, { name: 'series_buffer', selector: { boolean: {} } }]),
               ...(config && config.series_buffer && config.storage !== 'combined' ? [{ name: 'series_bypass', selector: { boolean: {} } }] : []),
               ...['hc_name', 'hc2_name', 'hc3_name', 'hc4_name', 'hc5_name', 'hc6_name'].filter(keep).map((name) => ({ name, selector: { text: {} } })),
+              { name: 'hp_name', selector: { text: {} } },
+              { name: 'exhaust_hp_name', selector: { text: {} } },
+              { name: 'indoor_unit', selector: { text: {} } },
+              { name: 'heater_position', selector: { select: { mode: 'dropdown', options: HFC_HEATER_POSITIONS.map((v) => ({ value: v, label: L[`heater_pos_${v}`] })) } } },
               { name: 'unit_style', selector: { select: { mode: 'dropdown', options: HFC_UNIT_STYLES.map((v) => ({ value: v, label: L[`unit_${v}`] })) } } },
               ...(config && (config.unit_style === 'vaillant' || ((!config.unit_style || config.unit_style === 'auto') && config.preset === 'vaillant'))
                 ? [{ name: 'unit_size', selector: { select: { mode: 'dropdown', options: HFC_UNIT_SIZES.map((v) => ({ value: v, label: L[`size_${v}`] })) } } }] : []),
@@ -3603,6 +3626,27 @@ class HeatpumpFlowCard extends HTMLElement {
     if (config.primary_pump !== undefined && config.primary_pump !== null && typeof config.primary_pump !== 'boolean') {
       throw new Error('primary_pump must be true or false');
     }
+    if (config.indoor_unit !== undefined && config.indoor_unit !== null && !['boolean', 'string'].includes(typeof config.indoor_unit)) {
+      throw new Error('indoor_unit must be true, false or a label string');
+    }
+    if (config.tank_label !== undefined && config.tank_label !== null && !['boolean', 'string'].includes(typeof config.tank_label)) {
+      throw new Error('tank_label must be true, false or a label string');
+    }
+    if (config.show_tank_label !== undefined && config.show_tank_label !== null && typeof config.show_tank_label !== 'boolean') {
+      throw new Error('show_tank_label must be true or false');
+    }
+    ['hp_name', 'exhaust_hp_name'].forEach((k) => {
+      if (config[k] !== undefined && config[k] !== null && typeof config[k] !== 'string') throw new Error(`${k} must be text`);
+    });
+    if (config.heater_position !== undefined && config.heater_position !== null && !HFC_HEATER_POSITIONS.includes(config.heater_position)) {
+      throw new Error(`heater_position must be one of: ${HFC_HEATER_POSITIONS.join(', ')}`);
+    }
+    HFC_MANIFOLD_KEYS.forEach((k) => {
+      const m = config.entities?.[k] ?? config[k];
+      if (m !== undefined && m !== null && m !== 'none' && typeof m !== 'string' && (typeof m !== 'object' || Array.isArray(m))) {
+        throw new Error(`${k} must be an object with title, temp and/or valves`);
+      }
+    });
     if (config.valve_map !== undefined && config.valve_map !== null) {
       if (typeof config.valve_map !== 'object' || Array.isArray(config.valve_map)) throw new Error('valve_map must map raw valve states to dhw or heating');
       const bad = Object.entries(config.valve_map).find(([, v]) => !hfcValveSide(v));
@@ -3783,11 +3827,41 @@ class HeatpumpFlowCard extends HTMLElement {
     // A list adds the values of its entities (power, heat and the power sources), e.g. two S0 meters, or averages them (rooms, #23).
     // The first member that exists stands for the key, so a missing first sensor does not hide the key.
     Object.entries(config.entities || {}).forEach(([k, v]) => {
-      if (v === null || v === 'none') { delete e[k]; delete sums[k]; } else if (Array.isArray(v)) {
+      if (HFC_MANIFOLD_KEYS.includes(k)) return;
+      const key = k === 'exhaust_air_out' ? 'exhaust_hp_air_out'
+        : (k === 'energy' && config.entities?.energy_total === undefined ? 'energy_total'
+          : (/^hc1_(flow|return|pump|mode|setpoint|volume|curve_offset|mixer|mixer_opening|mixer_closing|pressure)$/.test(k) ? k.replace(/^hc1_/, 'hc_') : k));
+      if (v === null || v === 'none') { delete e[key]; delete sums[key]; } else if (Array.isArray(v)) {
         const ids = v.filter(Boolean);
-        if (ids.length) e[k] = ids.find((id) => hass?.states?.[id]) || ids[0];
-        if (ids.length > 1) sums[k] = ids; else delete sums[k];
-      } else if (v) { e[k] = v; delete sums[k]; }
+        if (ids.length) e[key] = ids.find((id) => hass?.states?.[id]) || ids[0];
+        if (ids.length > 1) sums[key] = ids; else delete sums[key];
+      } else if (v) { e[key] = v; delete sums[key]; }
+    });
+    // Generic floor-heating manifolds (manifold_1 .. manifold_5): each holds an optional title, one or more temperature sensors,
+    // and one or more valve/circuit entities (binary, switch, numeric 0-100%, or climate).
+    const manifolds = [];
+    HFC_MANIFOLD_KEYS.forEach((k, idx) => {
+      const raw = config.entities?.[k] !== undefined ? config.entities[k] : config[k];
+      if (!raw || raw === 'none') return;
+      const spec = typeof raw === 'string' ? { temp: raw } : raw;
+      if (typeof spec !== 'object' || Array.isArray(spec)) return;
+      const title = String(spec.title ?? spec.name ?? '').trim();
+      const rawTemps = spec.temp ?? spec.room ?? spec.temperature;
+      const temps = (Array.isArray(rawTemps) ? rawTemps : [rawTemps]).filter((id) => typeof id === 'string' && id);
+      const rawValves = spec.valves ?? spec.circuits;
+      const valves = (Array.isArray(rawValves) ? rawValves : [rawValves]).map((item, vi) => {
+        let entity = ''; let climate = ''; let name = '';
+        if (typeof item === 'string' && item) entity = item;
+        else if (item && typeof item === 'object') {
+          entity = typeof item.valve === 'string' && item.valve ? item.valve : (typeof item.entity === 'string' ? item.entity : '');
+          climate = typeof item.climate === 'string' ? item.climate : '';
+          name = String(item.name || item.title || '').trim();
+        }
+        if (!entity) return null;
+        if (!climate && Array.isArray(rawTemps) && typeof temps[vi] === 'string' && temps[vi].startsWith('climate.')) climate = temps[vi];
+        return { entity, climate, name };
+      }).filter(Boolean);
+      if (title || temps.length || valves.length) manifolds.push({ index: idx + 1, key: k, title, temps, valves });
     });
     const presetErrors = preset && preset.errors ? preset.errors(prefix, idx, ctx) : [];
     const errors = config.errors !== undefined ? config.errors : presetErrors;
@@ -3818,7 +3892,7 @@ class HeatpumpFlowCard extends HTMLElement {
     const presetDetails = preset?.details ? preset.details(prefix, idx, ctx) : [];
     const controls = config.controls !== undefined ? config.controls : presetControls;
     const details = config.details !== undefined ? config.details : presetDetails;
-    return { preset, prefix, ready, idx, fromPreset, entities: e, sums, presetErrors, errors, tiles,
+    return { preset, prefix, ready, idx, fromPreset, entities: e, sums, manifolds, presetErrors, errors, tiles,
       presetControls, controls, details };
   }
 
@@ -4182,6 +4256,7 @@ class HeatpumpFlowCard extends HTMLElement {
     const r = HeatpumpFlowCard._resolve(this._config, this._hass);
     this._e = r.entities;
     this._sums = r.sums;
+    this._manifolds = r.manifolds || [];
     this._errors = r.errors;
     this._tileMap = r.tiles;
     this._presetControls = r.presetControls;
@@ -4203,6 +4278,7 @@ class HeatpumpFlowCard extends HTMLElement {
     const id = (x) => (typeof x === 'string' ? x : x?.entity);
     return new Set([
       ...Object.entries(r.entities).map(([k, v]) => `entity:${k}=${v}`),
+      ...(r.manifolds || []).flatMap((m) => [`manifold:${m.key}=${m.title}`, ...m.temps.map((t) => `mf_t:${m.key}=${t}`), ...m.valves.map((v) => `mf_v:${m.key}=${v.entity}${v.climate ? `>${v.climate}` : ''}`)]),
       ...Object.entries(r.tiles).flatMap(([k, periods]) => Object.entries(periods).map(([p, v]) => `tile:${k}.${p}=${v}`)),
       ...[...(r.controls || []), ...(r.details || []), ...(r.errors || [])].map((x) => `list:${id(x)}`),
     ]);
@@ -4500,6 +4576,140 @@ class HeatpumpFlowCard extends HTMLElement {
     group.dataset.a11y = `${label}: ${this._pressureText(key)}, ${this._i[`pressure_${state}`]}`;
   }
   _on(key) { return ['on', 'true', 'open', '1', 'ein'].includes(String(this._s(key)).toLowerCase()); }
+  _isErrorState(state) {
+    if (state === undefined) return false;
+    const raw = String(state).trim(); const normalized = raw.toLowerCase(); const value = Number(raw);
+    if (this._errorOk.includes(normalized)) return false;
+    if (Number.isFinite(value)) return value !== 0;
+    if (normalized === 'on') return true;
+    if (['unknown', 'unavailable', 'off', ''].includes(normalized)) return false;
+    return this._errorOk.length > 0 && !this._errorOk.includes(normalized);
+  }
+  _indoorUnitLabel() {
+    const v = this._config?.indoor_unit;
+    if (!v) return '';
+    return v === true ? this._i.indoor_unit : String(v).trim();
+  }
+  _combinedTankLabel() {
+    const c = this._config || {};
+    if (c.show_tank_label === false || c.tank_label === false || c.tank_label === '') return '';
+    if (typeof c.tank_label === 'string') return c.tank_label.trim();
+    if (c.tank_label === true || c.show_tank_label === true) return this._i.combined_tank;
+    const hasCustomText = Object.values(c.texts || {}).some((b) => b && typeof b === 'object' && 'combined_tank' in b);
+    return hasCustomText ? this._i.combined_tank : '';
+  }
+  _supplyHeater() {
+    if (this._config?.heater_position === 'inline') return false;
+    if (this._config?.heater_position === 'supply') return this._has('heater') || this._has('supply_heater_temp');
+    return this._has('supply_heater_temp') || (!!this._indoorUnitLabel() && this._has('heater'));
+  }
+  _valveActive(entityId) {
+    const st = this._hass?.states?.[entityId];
+    if (!st) return false;
+    const raw = String(st.state ?? '').trim();
+    const s = raw.toLowerCase();
+    if (!s || s === 'unknown' || s === 'unavailable') return false;
+    if (String(entityId).startsWith('climate.')) {
+      const action = String(st.attributes?.hvac_action || '').trim().toLowerCase();
+      return action === 'heating' || action === 'cooling';
+    }
+    const num = parseFloat(raw);
+    if (Number.isFinite(num)) return num > 0;
+    return ['on', 'open', 'opening', 'true', 'ein', 'heating', 'cooling'].includes(s);
+  }
+  _valvePercent(entityId) {
+    const st = this._hass?.states?.[entityId];
+    if (!st) return { pct: 0, isPercent: false };
+    const id = String(entityId);
+    const domain = id.split('.')[0];
+    if (domain === 'climate') return { pct: this._valveActive(entityId) ? 100 : 0, isPercent: false };
+    const raw = String(st.state ?? '').trim();
+    const s = raw.toLowerCase();
+    if (!s || s === 'unknown' || s === 'unavailable') return { pct: 0, isPercent: false };
+    const num = parseFloat(raw);
+    if (!['binary_sensor', 'switch', 'input_boolean'].includes(domain) && Number.isFinite(num)) {
+      return { pct: Math.max(0, Math.min(100, num)), isPercent: true };
+    }
+    return { pct: this._valveActive(entityId) ? 100 : 0, isPercent: false };
+  }
+  _pieSlicePath(cx, cy, r, pct) {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (p <= 0) return '';
+    if (p >= 100) return `M ${cx} ${(cy - r).toFixed(2)} A ${r} ${r} 0 1 1 ${cx} ${(cy + r).toFixed(2)} A ${r} ${r} 0 1 1 ${cx} ${(cy - r).toFixed(2)} Z`;
+    const rad = ((p / 100) * 360 - 90) * (Math.PI / 180);
+    const x = +(cx + r * Math.cos(rad)).toFixed(2);
+    const y = +(cy + r * Math.sin(rad)).toFixed(2);
+    return `M ${cx} ${cy} L ${cx} ${(cy - r).toFixed(2)} A ${r} ${r} 0 ${p > 50 ? 1 : 0} 1 ${x} ${y} Z`;
+  }
+  _manifoldTemp(m) {
+    const temps = m?.temps || [];
+    const first = temps.find((id) => this._hass?.states?.[id]) || temps[0] || m?.valves?.find((v) => v.entity.startsWith('climate.') && this._hass?.states?.[v.entity])?.entity || '';
+    const values = [];
+    let targetUnit = '';
+    const normUnit = (u) => String(u || '').trim().replace(/º/g, '°').replace('℃', '°C').replace('℉', '°F');
+    temps.forEach((id) => {
+      const st = this._hass?.states?.[id];
+      if (!st) return;
+      const attr = hfcTempAttr(id, 'room');
+      const v = parseFloat(attr ? st.attributes?.[attr] : st.state);
+      if (!Number.isFinite(v)) return;
+      const unit = attr ? normUnit(this._hass?.config?.unit_system?.temperature || '°C') : normUnit(st.attributes?.unit_of_measurement);
+      if (!targetUnit && unit) targetUnit = unit;
+      let c = v;
+      if (targetUnit && unit && unit !== targetUnit) {
+        if (unit === '°F' && targetUnit === '°C') c = (v - 32) * 5 / 9;
+        else if (unit === '°C' && targetUnit === '°F') c = v * 9 / 5 + 32;
+        else if (unit === 'K' && targetUnit === '°C') c = v - 273.15;
+      }
+      values.push(c);
+    });
+    const value = values.length ? values.reduce((a, b) => a + b, 0) / values.length : NaN;
+    return { value, entity: first };
+  }
+  // Distributes 1..5 manifolds vertically centered within y = 40..520 (standard 1000x560 viewBox) and builds riser segments.
+  _manifoldLayout() {
+    const list = this._manifolds || [];
+    const count = list.length;
+    const combined = this._parts ? !!this._parts.combined : this._config?.storage === 'combined';
+    const trunkVlY = combined ? 282 : 360;
+    const trunkRlY = 495;
+    if (!count) return { items: [], supplySegs: [], returnSegs: [], trunkVlY, trunkRlY, minRetY: trunkRlY, maxRetY: trunkRlY };
+    const dims = { 1: [124, 0], 2: [120, 36], 3: [112, 28], 4: [98, 18], 5: [82, 14] }[count] || [82, 14];
+    const [h, gap] = dims;
+    const totalH = count * h + (count - 1) * gap;
+    const yStart = Math.round(280 - totalH / 2);
+    const items = list.map((m, i) => {
+      const y = yStart + i * (h + gap);
+      return { ...m, x: 760, y, w: 226, h, vlY: Math.round(y + h * 0.30), rlY: Math.round(y + h * 0.72) };
+    });
+    const supplySegs = [];
+    const above = items.filter((it) => it.vlY < trunkVlY).sort((a, b) => b.vlY - a.vlY);
+    let prev = trunkVlY;
+    above.forEach((it, idx) => {
+      supplySegs.push({ id: `mf-up-${it.index}`, d: `M714 ${prev} V${it.vlY}`, feeds: above.slice(idx).map((x) => x.index) });
+      prev = it.vlY;
+    });
+    const below = items.filter((it) => it.vlY > trunkVlY).sort((a, b) => a.vlY - b.vlY);
+    prev = trunkVlY;
+    below.forEach((it, idx) => {
+      supplySegs.push({ id: `mf-dn-${it.index}`, d: `M714 ${prev} V${it.vlY}`, feeds: below.slice(idx).map((x) => x.index) });
+      prev = it.vlY;
+    });
+    const returnSegs = [];
+    const retAbove = items.filter((it) => it.rlY < trunkRlY).sort((a, b) => a.rlY - b.rlY);
+    retAbove.forEach((it, idx) => {
+      const nextY = idx < retAbove.length - 1 ? retAbove[idx + 1].rlY : trunkRlY;
+      returnSegs.push({ id: `mf-ret-${it.index}`, d: `M732 ${it.rlY} V${nextY}`, feeds: retAbove.slice(0, idx + 1).map((x) => x.index) });
+    });
+    const retBelow = items.filter((it) => it.rlY > trunkRlY).sort((a, b) => b.rlY - a.rlY);
+    retBelow.forEach((it, idx) => {
+      const nextY = idx < retBelow.length - 1 ? retBelow[idx + 1].rlY : trunkRlY;
+      returnSegs.push({ id: `mf-ret-${it.index}`, d: `M732 ${it.rlY} V${nextY}`, feeds: retBelow.slice(0, idx + 1).map((x) => x.index) });
+    });
+    const minRetY = Math.min(trunkRlY, items[0].rlY);
+    const maxRetY = Math.max(trunkRlY, items[items.length - 1].rlY);
+    return { items, supplySegs, returnSegs, trunkVlY, trunkRlY, minRetY, maxRetY };
+  }
   // A manually mapped second heat generator may be binary, a numeric level/power, or a common running-state text.
   _boilerOn() {
     if (!this._has('boiler_state')) return this._w('boiler_power') > 0;
@@ -4927,7 +5137,15 @@ class HeatpumpFlowCard extends HTMLElement {
       mixers: Array.from({ length: this._hcCount }, (_, n) => (this._hasMixer(n + 1) ? 1 : 0)).join(''),
       src: this._sourceType,
       unit: this._unitKey(),
-      boiler: ['boiler_state', 'boiler_power', 'boiler_flow'].some((k) => this._has(k)),
+      exhaustHp: HFC_EXHAUST_HP_KEYS.some((k) => this._has(k)),
+      indoorUnit: this._indoorUnitLabel(),
+      supplyHeater: this._supplyHeater(),
+      manifolds: this._manifolds?.length
+        ? `${this._has('hc_flow') ? 'f' : ''}${this._has('hc_return') ? 'r' : ''}|${this._manifolds.map((m) => `${m.index}:${m.title}:${m.valves.map((v) => v.climate || v.entity).join(',')}`).join('|')}`
+        : '',
+      hpName: this._config.hp_name || '',
+      exhaustHpName: this._config.exhaust_hp_name || '',
+      boiler: !HFC_EXHAUST_HP_KEYS.some((k) => this._has(k)) && !this._supplyHeater() && ['boiler_state', 'boiler_power', 'boiler_flow'].some((k) => this._has(k)),
       heaters: ['heater', ...HFC_TANK_HEATERS].map((k) => (this._has(k) ? 1 : 0)).join(''),
       middle: [this._has('dhw_middle') ? 1 : 0, this._has('buffer_middle') ? 1 : 0].join(''),
       // The gradient of a combined storage has one stop per sensor present: a sensor that appears later rebuilds it.
@@ -5001,11 +5219,23 @@ class HeatpumpFlowCard extends HTMLElement {
     const P_SRC = 'M70 70 V118 Q70 140 92 140 H148 Q170 140 170 162 V190';
     const G_SRC = 'M270 70 V118 Q270 140 248 140 H192 Q170 140 170 162 V190';
     const shown = P.power ? this._srcKeys() : [];
-    const SRC = [['pv', 70, i.pv, P_SRC, 'pv'], ['bat', 170, i.battery, 'M170 70 V190', 'battery'], ['grid', 270, i.grid, G_SRC, 'grid']]
-      .filter((s) => shown.includes(s[4]));
-    const showHc = P.hc || this._hcCount > 1;
+    const yShift = P.exhaustHp && P.power ? 120 : 0;
+    const srcEnd = yShift ? 172 : 190;
+    const SRC = [
+      ['pv', 70, i.pv, yShift ? `M70 70 V118 Q70 140 92 140 H148 Q170 140 170 162 V${srcEnd}` : P_SRC, 'pv'],
+      ['bat', 170, i.battery, `M170 70 V${srcEnd}`, 'battery'],
+      ['grid', 270, i.grid, yShift ? `M270 70 V118 Q270 140 248 140 H192 Q170 140 170 162 V${srcEnd}` : G_SRC, 'grid'],
+    ].filter((s) => shown.includes(s[4]));
+    const hasManifolds = !!P.manifolds;
+    const showHc = !hasManifolds && (P.hc || this._hcCount > 1);
     const U = this._sourceType === 'air' ? this._unitArt() : null;
-    const H = 560 + (showHc ? (this._hcCount - 1) * HFC_CIRCUIT_PITCH : 0);
+    const H = 560 + yShift + (showHc ? (this._hcCount - 1) * HFC_CIRCUIT_PITCH : 0);
+    const vx = P.supplyHeater ? 460 : 420;
+    const vlStop = vx - 18;
+    const rlJoin = P.exhaustHp || P.supplyHeater ? 420 : 380;
+    const hpShift = P.boiler || P.exhaustHp;
+    const pumpCx = P.exhaustHp ? 314 : (P.boiler ? 316 : 340);
+    const hpTitle = this._esc(this._config.hp_name || i.heat_pump);
     const equalBuffer = this._config.buffer_values === 'equal';
     const nf = this._narrowFocus();
     const bufferKeys = ['buffer_top', 'buffer_middle', 'buffer_bottom'].filter((key) => this._has(key));
@@ -5053,16 +5283,30 @@ class HeatpumpFlowCard extends HTMLElement {
             ${SRC.map(([id, , , d]) => `<path class="eflow ${id}" id="ef-${id}" d="${d}"/>`).join('')}
             ${SRC.map(([id, x, label, , key]) => this._source(id, x, label, this._srcEntity(key))).join('')}` : ''}
 
+          ${yShift ? `<g transform="translate(0 ${yShift})">` : ''}
+          ${P.indoorUnit ? (() => {
+    const ix = P.exhaustHp || P.supplyHeater ? 348 : 392;
+    return `<g class="indoor-enclosure"><rect class="indoor-unit" x="${ix}" y="8" width="${658 - ix}" height="544" rx="18"/><text class="indoor-title" x="${ix + 14}" y="28" data-fit="120">${this._esc(P.indoorUnit)}</text></g>`;
+  })() : ''}
           ${
     // The return from the hot-water tank goes down beside the tank and joins the return under the valve: it crosses only the
     // heating flow (vl-buf at y 360), not the flow and the hot-water flow. The return pipes lie under the flow pipes.
-    pipePair('rl-dhw', 'M520 215 H512 Q490 215 490 237 V358 Q490 380 468 380 H380', P.dhw && !P.station)}
-          ${pipePair('rl-buf', 'M520 495 H400 Q380 495 380 475 V380')}
-          ${pipePair('rl', 'M380 380 H290')}
-          ${pipePair('vl', P.dhw && !P.station ? 'M290 250 H402' : 'M290 250 H400 Q420 250 420 270 V338 Q420 360 442 360 H520')}
-          ${pipePair('vl-dhw', 'M420 232 V102 Q420 80 442 80 H520', P.dhw && !P.station)}
-          ${pipePair('vl-buf', 'M420 268 V338 Q420 360 442 360 H520', P.dhw && !P.station)}
+    pipePair('rl-dhw', P.exhaustHp || P.supplyHeater
+      ? `M520 215 H510 Q496 215 496 229 V366 Q496 380 482 380 H${rlJoin}`
+      : 'M520 215 H512 Q490 215 490 237 V358 Q490 380 468 380 H380', P.dhw && !P.station)}
+          ${pipePair('rl-buf', P.exhaustHp || P.supplyHeater
+    ? `M520 495 H434 Q${rlJoin} 495 ${rlJoin} 481 V380`
+    : 'M520 495 H400 Q380 495 380 475 V380')}
+          ${P.exhaustHp ? pipePair('rl-common', `M${rlJoin} 380 H356`) : ''}
+          ${pipePair('rl', P.exhaustHp ? 'M356 380 H290' : `M${rlJoin} 380 H290`)}
+          ${P.exhaustHp ? `${pipePair('exhaust-hp-rl', 'M356 380 V154 Q356 142 344 142 H290')}${pipePair('exhaust-hp-vl', 'M290 98 H326 Q338 98 338 110 V368 Q338 380 326 380 H290')}<path class="hop" d="M356 238 V262"/><path class="hop" d="M338 238 V262"/>` : ''}
+          ${pipePair('vl', P.dhw && !P.station ? `M290 250 H${vlStop}` : `M290 250 H${vx - 20} Q${vx} 250 ${vx} 270 V338 Q${vx} 360 ${vx + 22} 360 H520`)}
+          ${pipePair('vl-dhw', P.supplyHeater ? 'M460 232 V100 Q460 80 480 80 H520' : 'M420 232 V102 Q420 80 442 80 H520', P.dhw && !P.station)}
+          ${pipePair('vl-buf', P.combined && hasManifolds
+    ? (P.supplyHeater ? 'M460 268 Q460 282 474 282 H520' : 'M420 268 Q420 282 434 282 H520')
+    : (P.supplyHeater ? 'M460 268 V340 Q460 360 480 360 H520' : 'M420 268 V338 Q420 360 442 360 H520'), P.dhw && !P.station)}
           ${P.buffer ? '' : P.series ? this._seriesSvg() : `${pipePair('byp-vl', 'M520 360 H640')}${pipePair('byp-rl', 'M640 495 H520')}`}
+          ${hasManifolds ? this._manifoldsSvg() : ''}
           ${showHc ? Array.from({ length: this._hcCount }, (_, n) => this._circuitSvg(n + 1)
     // The trunk shared by all circuits lies over circuit 1 and under the risers. The risers lie under circuits 2 to 6, so their
     // labels stay in front of the pipes (#302).
@@ -5070,16 +5314,17 @@ class HeatpumpFlowCard extends HTMLElement {
           ${this._sourceSvg()}
 
           ${this._primaryPump() ? `<g class="tap" ${de(e.volume ? 'volume' : 'mode')}>
-            <circle class="pump" cx="${P.boiler ? 316 : 340}" cy="250" r="16"/>
-            <g class="impeller" id="impeller-primary" style="transform-origin:${P.boiler ? 316 : 340}px 250px"><path d="M${P.boiler ? 316 : 340} 238 L${P.boiler ? 322 : 346} 250 L${P.boiler ? 310 : 334} 250Z M${P.boiler ? 316 : 340} 262 L${P.boiler ? 310 : 334} 250 L${P.boiler ? 322 : 346} 250Z" class="imp"/></g>
+            <circle class="pump" cx="${pumpCx}" cy="250" r="${P.exhaustHp ? 14 : 16}"/>
+            <g class="impeller" id="impeller-primary" style="transform-origin:${pumpCx}px 250px"><path d="M${pumpCx} 238 L${pumpCx + 6} 250 L${pumpCx - 6} 250Z M${pumpCx} 262 L${pumpCx - 6} 250 L${pumpCx + 6} 250Z" class="imp"/></g>
           </g>` : ''}
-          ${P.boiler ? '' : `<g class="tap" ${de('flow')}><text class="pipe-label${nf ? ' nf-big' : ''}" id="t-vl" x="${this._primaryPump() ? 340 : 338}" y="${this._primaryPump() ? 226 : 236}" text-anchor="middle"></text></g>`}
-          <g class="tap" ${de('volume')}><text class="vol-label" id="t-vol" x="${P.boiler ? 336 : (this._primaryPump() ? 340 : 346)}" y="${P.boiler ? 324 : this._primaryPump() ? 284 : 275}" text-anchor="middle"></text></g>
-          <g class="tap" ${de('return')}><text class="pipe-label" id="t-rl" x="335" y="406" text-anchor="middle"></text></g>
+          ${hpShift ? '' : `<g class="tap" ${de('flow')}><text class="pipe-label${nf ? ' nf-big' : ''}" id="t-vl" x="${this._primaryPump() ? 340 : 338}" y="${this._primaryPump() ? 226 : 236}" text-anchor="middle"></text></g>`}
+          ${P.exhaustHp ? '' : `<g class="tap" ${de('volume')}><text class="vol-label" id="t-vol" x="${P.boiler ? 336 : (this._primaryPump() ? 340 : 346)}" y="${P.boiler ? 324 : this._primaryPump() ? 284 : 275}" text-anchor="middle"></text></g>`}
+          <g class="tap" ${de('return')}><text class="pipe-label${P.exhaustHp ? ' no-pre exhaust-hp-pipe-label' : ''}" id="t-rl" x="${P.exhaustHp ? 297 : 335}" y="${P.exhaustHp ? 398 : 406}" text-anchor="${P.exhaustHp ? 'start' : 'middle'}"></text></g>
 
+          ${P.exhaustHp ? this._exhaustHpSvg() : ''}
           <g class="tap" ${de('mode')}>
             <rect class="unit" id="hp-box" x="50" y="190" width="240" height="235" rx="20"/>
-            <text class="unit-title" x="170" y="218" text-anchor="middle">${this._esc(i.heat_pump)}</text>
+            <text class="unit-title" x="170" y="218" text-anchor="middle"${this._config.hp_name ? ' data-fit="210"' : ''}>${hpTitle}</text>
             ${U ? `${U.below}${U.fans.map((fn, n) => this._fanSvg(n ? `fan${n + 1}` : 'fan', ...fn)).join('')}${U.above}${U.snows.map((sn, n) => this._snowSvg(n ? `snow${n + 1}` : 'snow', ...sn)).join('')}`
               : `<circle class="fan-ring" cx="170" cy="288" r="50"/>
             <g class="fan" id="fan"><path class="blade" d="M170 254 L184 288 L156 288Z M170 322 L156 288 L184 288Z"/><circle cx="170" cy="288" r="7" class="hub"/></g>
@@ -5091,7 +5336,7 @@ class HeatpumpFlowCard extends HTMLElement {
             ${nf ? '<text class="unit-val" id="t-hp-heat" x="170" y="374" text-anchor="middle"></text>' : ''}
           </g>
           ${this._sourceType === 'air' ? `<g class="tap" ${de(e.source_in ? 'source_in' : 'source_volume')}><text class="small${nf ? ' nf-moved' : ''}" id="t-src-in" x="170" y="450" text-anchor="middle" data-fit="330"></text></g>${this._has('outdoor') ? `<g class="tap" ${de('outdoor')}><text class="small" id="t-outdoor-hp" x="170" y="472" text-anchor="middle"></text></g>` : ''}` : ''}
-          ${this._heaterSvg('heater', 'inline')}
+          ${P.supplyHeater ? this._supplyHeaterSvg() : this._heaterSvg('heater', 'inline')}
           ${P.boiler ? `<g class="tap boiler" id="boiler" ${de(e.boiler_state ? 'boiler_state' : (e.boiler_power ? 'boiler_power' : 'boiler_flow'))}>
             <text class="boiler-title" x="372" y="207" text-anchor="middle">${this._esc(i.boiler)}</text>
             <rect class="boiler-box" x="348" y="216" width="48" height="68" rx="8"/>
@@ -5101,20 +5346,24 @@ class HeatpumpFlowCard extends HTMLElement {
             <text class="boiler-value" id="t-boiler-power" x="372" y="274" text-anchor="middle"></text>
             <text class="small boiler-flow" id="t-boiler-flow" x="372" y="304" text-anchor="middle"></text>
           </g>` : ''}
-          ${/* With a boiler the flow label ends in front of the boiler box and grows to the left over the heat pump block; drawn
+          ${/* With a boiler or exhaust air HP the flow label ends in front of the next component/pipe and grows to the left over the heat pump block; drawn
             after the block, so its halo keeps it readable instead of the block covering it (forum, 13 November). */ ''}
-          ${P.boiler ? `<g class="tap" ${de('flow')}><text class="pipe-label no-pre" id="t-vl" x="344" y="${(this._primaryPump() ? 226 : 236) + 2}" text-anchor="end"></text></g>` : ''}
+          ${hpShift ? `<g class="tap" ${de('flow')}><text class="pipe-label no-pre${P.exhaustHp ? ' exhaust-hp-pipe-label' : ''}" id="t-vl" x="${P.exhaustHp ? 297 : 344}" y="${(this._primaryPump() ? 226 : 236) + 2}" text-anchor="${P.exhaustHp ? 'start' : 'end'}"></text></g>` : ''}
+          ${P.exhaustHp ? (() => {
+    const volCx = P.supplyHeater ? 357 : 368;
+    return `<g class="tap vol-pill" id="vol-pill" ${de('volume')} style="display:none"><rect class="vol-pill-bg" id="vol-pill-bg" x="${volCx - 26}" y="241" width="52" height="18" rx="9"/><text class="vol-label vol-pill-text" id="t-vol" x="${volCx}" y="250" text-anchor="middle" dominant-baseline="central" data-fit="46"></text></g>`;
+  })() : ''}
 
           ${P.station ? this._stationSvg() : ''}
           ${P.solar ? this._solarPipes() : ''}
           ${P.dhw && !P.station ? `
             <g class="tap" ${de(e.valve ? 'valve' : 'dhw_mode')}>
-              <circle class="valve" cx="420" cy="250" r="18"/>
-              <path class="valve-arrow" id="valve-arrow" d="M420 262 V240 M412 248 L420 240 L428 248"/>
-              <text class="small" id="t-valve" x="432" y="198"></text>
+              <circle class="valve" cx="${vx}" cy="250" r="18"/>
+              <path class="valve-arrow" id="valve-arrow" d="M${vx} 262 V240 M${vx - 8} 248 L${vx} 240 L${vx + 8} 248"/>
+              <text class="small" id="t-valve" x="${P.supplyHeater ? 450 : P.exhaustHp ? 408 : 432}" y="${P.supplyHeater ? 222 : P.exhaustHp ? 222 : 198}"${P.supplyHeater || P.exhaustHp ? ' text-anchor="end"' : ''}></text>
             </g>
             <g class="tap" ${de(['dhw_top', 'dhw_middle', 'dhw_bottom'].find((k) => e[k]) || 'dhw_top')}>
-              ${P.combined ? `<text class="tank-title" x="580" y="30" text-anchor="middle" data-fit="220">${this._esc(i.combined_tank)}</text>
+              ${P.combined ? `${this._combinedTankLabel() ? `<text class="tank-title" x="580" y="30" text-anchor="middle" data-fit="220">${this._esc(this._combinedTankLabel())}</text>` : ''}
               <rect class="tank" id="cs-tank" x="520" y="40" width="120" height="480" rx="26" fill="url(#g-cs)"/>
               <path class="zone-line" d="M528 280 H632"/>
               <text class="small zone-title on-tank" x="580" y="62" text-anchor="middle">${this._esc(i.dhw)}</text>`
@@ -5129,7 +5378,7 @@ class HeatpumpFlowCard extends HTMLElement {
             ${this._has('dhw_middle') ? `<g class="tap" ${de('dhw_middle')}><text class="tank-sub" id="t-dhw-middle" x="580" y="166" text-anchor="middle"></text></g>` : ''}
             <g class="tap" ${de('dhw_bottom')}><text class="tank-sub" id="t-dhw-bottom" x="580" y="222" text-anchor="middle"></text></g>
             ${this._tankHeaters('dhw', P).map((h) => this._heaterSvg(...h)).join('')}
-            ${P.circ ? `<g class="tap" ${de(this._circulationKey())}><text class="small circ" id="t-circ" x="650" y="60">↻ ${this._esc(i.circulation)}</text></g>` : ''}` : ''}
+            ${P.circ ? `<g class="tap" ${de(this._circulationKey())}><text class="small circ" id="t-circ" x="${P.indoorUnit ? 670 : 650}" y="60"${P.indoorUnit ? ' text-anchor="start"' : ''}>↻ ${this._esc(i.circulation)}</text></g>` : ''}` : ''}
 
           ${P.buffer ? `
             <g class="tap" ${de(P.combined ? (['buffer_top', 'buffer_middle', 'buffer_bottom', 'buffer_mode'].find((k) => e[k]) || 'buffer_top') : 'buffer_top')}>
@@ -5139,6 +5388,7 @@ class HeatpumpFlowCard extends HTMLElement {
               <text class="tank-temp${equalBuffer ? ' buffer-value' : ''}" id="t-buf-top" x="580" y="${bufferY.buffer_top ?? 392}" text-anchor="middle"></text>
               <text class="small" id="t-buf-mode" x="580" y="542" text-anchor="middle"></text>
             </g>
+            ${P.combined && hasManifolds && this._has('hc_flow') ? `<g class="tap" ${de('hc_flow')}><text class="tank-sub" id="t-buf-hc-flow" x="580" y="332" text-anchor="middle"></text></g>` : ''}
             ${this._has('buffer_middle') ? `<g class="tap" ${de('buffer_middle')}><text class="tank-sub${equalBuffer ? ' buffer-value' : ''}" id="t-buf-middle" x="580" y="${bufferY.buffer_middle ?? 446}" text-anchor="middle"></text></g>` : ''}
             <g class="tap" ${de('buffer_bottom')}><text class="tank-sub${equalBuffer ? ' buffer-value' : ''}" id="t-buf-bottom" x="580" y="${bufferY.buffer_bottom ?? 502}" text-anchor="middle"></text></g>
             ${this._tankHeaters('buffer', P).map((h) => this._heaterSvg(...h)).join('')}` : ''}
@@ -5146,7 +5396,8 @@ class HeatpumpFlowCard extends HTMLElement {
 
           ${P.solar ? this._solarSvg() : ''}
 
-          ${P.house ? this._houseSvg() : (this._has('outdoor') && this._sourceType !== 'air' ? `<g class="tap" ${de('outdoor')}><text class="small" id="t-outdoor" x="880" y="120" text-anchor="middle"></text></g>` : '')}
+          ${!hasManifolds && P.house ? this._houseSvg() : (!hasManifolds && this._has('outdoor') && this._sourceType !== 'air' ? `<g class="tap" ${de('outdoor')}><text class="small" id="t-outdoor" x="880" y="120" text-anchor="middle"></text></g>` : '')}
+          ${yShift ? '</g>' : ''}
         </svg>
         ${nf ? '<div class="focus-line" id="focus-line"></div>' : ''}
         </div>
@@ -5688,7 +5939,11 @@ class HeatpumpFlowCard extends HTMLElement {
     // Entities that are unknown or unavailable (not reported by this model) are left out.
     const ok = (key) => this._has(key) && !['unknown', 'unavailable'].includes(this._s(key));
     const row = (key) => (ok(key) ? [key, D[key], this._e[key], () => this._fmtState(key)] : null);
-    const op = ['hours', 'starts_total', 'aux_hours', 'aux_starts', 'energy_total', 'env_energy', 'heat_total'].map(row);
+    const op = [
+      ok('power') ? ['power', D.power, this._e.power, () => (Number.isFinite(this._w('power')) ? `${this._fmt(this._w('power'), 0)} W` : '–')] : null,
+      ...['hours', 'starts_total', 'aux_hours', 'aux_starts', 'supply_heater_temp', 'energy_total', 'env_energy', 'heat_total'].map(row),
+    ];
+    const exhaustHp = HFC_EXHAUST_HP_KEYS.map(row).filter(Boolean);
     if (ok('energy_total') && (ok('heat_total') || ok('env_energy'))) {
       op.push(['cop_total', D.cop_total, ok('heat_total') ? this._e.heat_total : this._e.env_energy, () => {
         const electricity = kwh('energy_total');
@@ -5726,7 +5981,7 @@ class HeatpumpFlowCard extends HTMLElement {
       const w = `${this._fmt(cur.power, 0)} W`;
       return cur.fresh ? `${w} → ${this._fmt(cur.heat, 1)} kW${Number.isFinite(cur.cop) ? ` · COP ${this._fmt(cur.cop, 1)}` : ''}` : `${w} · ${i.unit_stale}`;
     }]);
-    return [[i.sec_operation, op.filter(Boolean)], [i.sec_units, units], [i.sec_hydraulic, hydraulic], [i.sec_refrigerant, rf.filter(Boolean)], [i.sec_cutouts, cutouts], [i.sec_more, more]].filter(([, r]) => r.length);
+    return [[i.sec_operation, op.filter(Boolean)], [i.sec_exhaust_hp, exhaustHp], [i.sec_units, units], [i.sec_hydraulic, hydraulic], [i.sec_refrigerant, rf.filter(Boolean)], [i.sec_cutouts, cutouts], [i.sec_more, more]].filter(([, r]) => r.length);
   }
 
   // The name of an own entity in the details and in a free tile: the friendly name without a leading device name (#413). Home
@@ -7284,6 +7539,117 @@ class HeatpumpFlowCard extends HTMLElement {
     });
   }
 
+  // Exhaust air heat pump stacked above the primary outdoor heat pump in the left column.
+  // Two top air ducts show exhaust air inflow and outlet air outflow; supply merges upstream of the heater and diverter valve.
+  _exhaustHpSvg() {
+    const i = this._i; const e = this._e;
+    const de = (k) => (e[k] ? `data-entity="${this._esc(e[k])}"` : '');
+    const mainKey = ['exhaust_hp_pump', 'exhaust_hp_fan', 'exhaust_hp_flow', 'exhaust_hp_air_in', 'exhaust_hp_evap', 'exhaust_hp_return', 'exhaust_hp_alarm'].find((k) => e[k]);
+    const title = this._esc(this._config.exhaust_hp_name || i.exhaust_hp);
+    return `<g class="exhaust-hp-ducts">
+      <path class="pipe exhaust-hp-duct air-in" id="p-exhaust-hp-air-in" d="M145 10 V52"/>
+      <path class="flow" id="f-exhaust-hp-air-in" d="M145 10 V52"/>
+      <path class="duct-arrow" d="M139 40 L145 48 L151 40"/>
+      <path class="pipe exhaust-hp-duct air-out" id="p-exhaust-hp-air-out" d="M235 52 V10"/>
+      <path class="flow" id="f-exhaust-hp-air-out" d="M235 52 V10"/>
+      <path class="duct-arrow" d="M229 22 L235 14 L241 22"/>
+      <g class="tap" ${de('exhaust_hp_air_in')}><text class="small exhaust-hp-duct-label" id="t-exhaust-hp-air-in" x="132" y="32" text-anchor="end" data-fit="124"></text></g>
+      <g class="tap" ${de('exhaust_hp_air_out')}><text class="small exhaust-hp-duct-label" id="t-exhaust-hp-air-out" x="248" y="32" text-anchor="start" data-fit="124">${this._esc(i.exhaust_hp_air_out)}</text></g>
+    </g>
+    <g class="tap" ${de(mainKey)}>
+      <rect class="unit exhaust-hp-box" id="exhaust-hp-box" x="50" y="52" width="240" height="118" rx="16"/>
+      <text class="unit-title" x="170" y="73" text-anchor="middle" data-fit="200">${title}</text>
+      <circle class="fan-ring" cx="104" cy="122" r="28"/>
+      ${this._fanSvg('exhaust-hp-fan', 104, 122, 26)}
+    </g>
+    <g class="tap" ${de('exhaust_hp_fan')}><text class="exhaust-hp-val" id="t-exhaust-hp-fan" x="146" y="106" text-anchor="start" data-fit="136"></text></g>
+    <g class="tap" ${de('exhaust_hp_evap')}><text class="exhaust-hp-val" id="t-exhaust-hp-evap" x="146" y="132" text-anchor="start" data-fit="136"></text></g>
+    <g class="tap" ${de('exhaust_hp_pump')}><text class="exhaust-hp-val" id="t-exhaust-hp-pump" x="146" y="154" text-anchor="start" data-fit="136"></text></g>
+    ${e.exhaust_hp_alarm ? `<g class="tap exhaust-hp-alarm" id="exhaust-hp-alarm" ${de('exhaust_hp_alarm')}><circle cx="274" cy="68" r="6"/><title>${this._esc(i.exhaust_hp_alarm)}</title></g>` : ''}
+    <g class="tap" ${de('exhaust_hp_pump')}>
+      <circle class="pump" cx="338" cy="185" r="12"/>
+      <g class="impeller" id="impeller-exhaust-hp" style="transform-origin:338px 185px"><path d="M338 176 L343 185 L333 185Z M338 194 L333 185 L343 185Z" class="imp"/></g>
+      <text class="vol-label exhaust-hp-pump-speed" id="t-exhaust-hp-pump-badge" x="354" y="189" text-anchor="start" data-fit="52"></text>
+    </g>
+    <g class="tap" ${de('exhaust_hp_flow')}><text class="pipe-label no-pre exhaust-hp-pipe-label" id="t-exhaust-hp-vl" x="297" y="84" text-anchor="start" data-fit="82"></text></g>
+    <g class="tap" ${de('exhaust_hp_return')}><text class="pipe-label no-pre exhaust-hp-pipe-label" id="t-exhaust-hp-rl" x="297" y="162" text-anchor="start" data-fit="82"></text></g>`;
+  }
+
+  // Electric auxiliary immersion heater placed on the common supply pipe upstream of the 3-way diverter valve.
+  _supplyHeaterSvg() {
+    const e = this._e;
+    const hKey = e.heater ? 'heater' : 'supply_heater_temp';
+    const de = (k) => (e[k] ? `data-entity="${this._esc(e[k])}"` : '');
+    const waves = [396, 409, 422].map((x) => `<path class="wave" d="M${x} 232 q3 -2.5 0 -5 q-3 -2.5 0 -5"/>`).join('');
+    return `<g class="tap heater supply-heater" id="heater-supply" ${de(hKey)}>
+      <rect class="heater-box" x="386" y="235" width="46" height="30" rx="6"/>
+      <path class="heater-el" d="M392 250 l4 -8 l6 16 l6 -16 l6 16 l6 -16 l6 16 l4 -8"/>
+      <g class="waves rod-waves">${waves}</g>
+    </g>
+    ${e.supply_heater_temp ? `<g class="tap" ${de('supply_heater_temp')}><text class="pipe-label supply-heater-temp" id="t-supply-heater" x="409" y="282" text-anchor="middle" data-fit="68"></text></g>` : ''}`;
+  }
+
+  // 1..5 generic floor-heating manifolds stacked and vertically centered within y = 40..520 on the right side.
+  _manifoldsSvg() {
+    const i = this._i; const e = this._e;
+    const layout = this._manifoldLayout();
+    if (!layout.items.length) return '';
+    const pp = (id, d, cls = '') => `<path class="pipe${cls ? ` ${cls}` : ''}" id="p-${id}" d="${d}"/><path class="flow" id="f-${id}" d="${d}"/>`;
+    const de = (id) => (id ? `data-entity="${this._esc(id)}"` : '');
+    const { trunkVlY, trunkRlY, minRetY, maxRetY } = layout;
+    const trunk = `${pp('mf-trunk-vl', `M640 ${trunkVlY} H714`)}${pp('mf-trunk-rl', `M732 ${trunkRlY} H640`)}`;
+    const returnRisers = layout.returnSegs.map((seg) => pp(seg.id, seg.d)).join('');
+    const supplyRisers = layout.supplySegs.map((seg) => pp(seg.id, seg.d)).join('');
+    const pumpEntity = e.hc_pump || e.hc_flow || e.hc_mode || '';
+    const pump = `<g class="tap" ${de(pumpEntity)}>
+      <circle class="pump" cx="692" cy="${trunkVlY}" r="12"/>
+      <g class="impeller" id="impeller" style="transform-origin:692px ${trunkVlY}px"><path d="M692 ${trunkVlY - 9} L697 ${trunkVlY} L687 ${trunkVlY}Z M692 ${trunkVlY + 9} L687 ${trunkVlY} L697 ${trunkVlY}Z" class="imp"/></g>
+      ${this._has('hc_pump') ? `<text class="vol-label mf-pump-speed" id="t-mf-hc-pump" x="692" y="${trunkVlY + 24}" text-anchor="middle"></text>` : ''}
+    </g>`;
+    const hcFlowEntity = e.hc_flow || this._config?.entities?.hc_flow || this._config?.entities?.hc1_flow || '';
+    const hcRetEntity = e.hc_return || this._config?.entities?.hc_return || this._config?.entities?.hc1_return || '';
+    const trunkLabels = `${hcFlowEntity ? `<g class="tap" ${de(hcFlowEntity)}><text class="pipe-label exhaust-hp-pipe-label no-pre" id="t-mf-hc-vl" x="672" y="${trunkVlY - 14}" text-anchor="middle"></text></g>` : ''}
+      ${hcRetEntity ? `<g class="tap" ${de(hcRetEntity)}><text class="pipe-label exhaust-hp-pipe-label no-pre" id="t-mf-hc-rl" x="672" y="${trunkRlY + 19}" text-anchor="middle"></text></g>` : ''}`;
+    const compact = layout.items.length >= 4;
+    const blocks = layout.items.map((it) => {
+      const tempInfo = this._manifoldTemp(it);
+      const title = this._esc(it.title || `${i.manifold} ${it.index}`);
+      const headY = it.y + (compact ? 21 : 24);
+      const barY = it.y + Math.round(it.h * 0.54);
+      const statusY = it.y + it.h - (compact ? 11 : 13);
+      const hop = it.vlY > minRetY && it.vlY < maxRetY ? `<path class="hop" d="M732 ${it.vlY - 12} V${it.vlY + 12}"/>` : '';
+      const nv = it.valves.length;
+      const vr = nv > 9 ? 5.5 : (compact ? 6.5 : 7.5);
+      const hitR = Math.max(vr + 4, 10);
+      const span = 180;
+      const step = nv > 1 ? Math.min(24, span / (nv - 1)) : 0;
+      const startX = 873 - ((nv - 1) * step) / 2;
+      const valveDots = it.valves.map((v, vi) => {
+        const cx = +(startX + vi * step).toFixed(1);
+        const clickEntity = v.climate || v.entity;
+        const label = this._esc(v.name || this._entityName(clickEntity));
+        return `<g class="tap mf-valve" id="mf-v-${it.index}-${vi}" data-entity="${this._esc(clickEntity)}" data-cx="${cx}" data-cy="${barY}" data-r="${vr}">
+          <circle class="mf-valve-hit" cx="${cx}" cy="${barY}" r="${hitR}"/>
+          <circle class="mf-valve-bg" cx="${cx}" cy="${barY}" r="${vr}"/>
+          <path class="mf-valve-pie" id="mf-vp-${it.index}-${vi}" d=""/>
+          <circle class="mf-valve-rim" cx="${cx}" cy="${barY}" r="${vr}"/>
+          <title id="mf-vt-${it.index}-${vi}">${label}</title>
+        </g>`;
+      }).join('');
+      return `${pp(`mf-rl-${it.index}`, `M${it.x} ${it.rlY} H732`)}${hop}${pp(`mf-vl-${it.index}`, `M714 ${it.vlY} H${it.x}`)}
+        <g class="tap manifold${compact ? ' compact' : ''}" id="mf-${it.index}" ${de(tempInfo.entity)}>
+          <rect class="manifold-box" id="mf-box-${it.index}" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="12"/>
+          <path class="pipe mf-bar" id="p-mf-loop-${it.index}" d="M${it.x + 14} ${barY} H${it.x + it.w - 14}"/>
+          <path class="flow" id="f-mf-loop-${it.index}" d="M${it.x + 14} ${barY} H${it.x + it.w - 14}"/>
+          <text class="mf-title" id="t-mf-title-${it.index}" x="${it.x + 14}" y="${headY}" text-anchor="start" data-fit="124">${title}</text>
+          <text class="mf-temp" id="t-mf-temp-${it.index}" x="${it.x + it.w - 14}" y="${headY}" text-anchor="end"></text>
+          <text class="mf-sub" id="t-mf-status-${it.index}" x="${it.x + 14}" y="${statusY}" text-anchor="start" data-fit="196"></text>
+          ${valveDots}
+        </g>`;
+    }).join('');
+    return `${trunk}${returnRisers}${supplyRisers}${blocks}${pump}${trunkLabels}`;
+  }
+
   // Heater rods of a tank as [key, id, y, left end]. The plain key keeps its place; the top rod stays clear of the large top value,
   // the middle and bottom rods stand at their sensor's label unless a pipe enters the right wall there (solar loop, fresh-water
   // station, buffer return).
@@ -7564,8 +7930,13 @@ class HeatpumpFlowCard extends HTMLElement {
       // The mode alone decides only without any running signal; the power of cascade units is one (#173).
       || (!this._has('compressor') && !this._has('power') && !this._has('status') && !this._units() && ['heating', 'dhw', 'cooling', 'defrost'].includes(hp));
     const boilerRunning = !!P.boiler && this._boilerOn();
+    const exhaustHpPumpVal = this._has('exhaust_hp_pump') ? this._n('exhaust_hp_pump') : NaN;
+    const exhaustHpPumpOn = !!P.exhaustHp && this._has('exhaust_hp_pump') && (Number.isFinite(exhaustHpPumpVal) ? exhaustHpPumpVal > 0 : this._pumpOn('exhaust_hp_pump'));
+    const exhaustHpFanVal = this._has('exhaust_hp_fan') ? this._n('exhaust_hp_fan') : NaN;
+    const exhaustHpFanOn = !!P.exhaustHp && (this._has('exhaust_hp_fan') ? (Number.isFinite(exhaustHpFanVal) ? exhaustHpFanVal > 0 : this._pumpOn('exhaust_hp_fan')) : exhaustHpPumpOn);
+    const exhaustHpAlarm = !!P.exhaustHp && this._has('exhaust_hp_alarm') && this._isErrorState(this._s('exhaust_hp_alarm'));
     const generatorMode = running ? (boilerRunning ? 'both' : 'hp_only') : (boilerRunning ? 'boiler_only' : 'idle');
-    const generatorRunning = running || boilerRunning;
+    const generatorRunning = running || boilerRunning || exhaustHpPumpOn;
     // With run_signal only a defrost entity tells a defrost: an hourly mode or status can report one long after it ended (#365).
     const defrost = signal ? this._has('defrost') && hfcCompressorOn(this._s('defrost'))
       : hp === 'defrost' || status.toUpperCase().includes('DEFROST') || (this._has('defrost') && this._on('defrost'));
@@ -7589,10 +7960,9 @@ class HeatpumpFlowCard extends HTMLElement {
 
     const dhwActive = P.dhw && (hp === 'dhw' || ['dhw', 'legionella'].includes(dhwMode) || valveDhw);
     const toDhw = dhwActive && (generatorRunning || dhwMode === 'trailing' || hp === 'dhw');
-    // The manually configured boiler feeds the same common flow as the heat pump. The existing valve remains the only routing
-    // decision: boiler-only operation therefore goes to DHW when the valve says DHW, otherwise to the heating side. Without a drawn
-    // tank a valve on DHW still closes the heating side, so the boiler does not move water through the circuits then.
-    const toHeat = !toDhw && ((boilerRunning && !valveDhw) || ['heating', 'defrost', 'cooling'].includes(hp) || ['heating', 'cooling'].includes(bufMode));
+    // The manually configured boiler or exhaust air heat pump feeds the same common flow upstream of the diverter valve.
+    // The existing valve remains the routing decision: operation goes to DHW when the valve says DHW, otherwise to the heating side.
+    const toHeat = !toDhw && (((boilerRunning || exhaustHpPumpOn) && !valveDhw) || ['heating', 'defrost', 'cooling'].includes(hp) || ['heating', 'cooling'].includes(bufMode));
     const loop = toDhw || toHeat;
     // The primary pump also runs without heating or hot water (Panasonic "sniffing", run-on): the water then circulates
     // slowly along the valve path (flow dashes 2000 / l/h seconds, 6 to 30 s). It only moves the water, so mode chip, valve text, spread and heat stay idle.
@@ -7612,7 +7982,8 @@ class HeatpumpFlowCard extends HTMLElement {
     const bypass = !!P.series && !this._noBypass() && (this._has('bypass_valve') ? this._on('bypass_valve') : defrost);
 
     // Circuits: own pump, else own mode, else they run whenever the heating side flows; a bypassed series buffer stops them all.
-    const showHc = P.hc || this._hcCount > 1;
+    const hasManifolds = !!P.manifolds;
+    const showHc = !hasManifolds && (P.hc || this._hcCount > 1);
     const demand = showHc ? Array.from({ length: this._hcCount }, (_, x) => {
       const k = (key) => this._hk(x + 1, key);
       const mode = this._norm(this._maps.hc, this._s(k('mode')));
@@ -7631,10 +8002,24 @@ class HeatpumpFlowCard extends HTMLElement {
     const passive = shared && !demand.some((c) => c.own !== false);
 
     // Pipes by id (p-<id> and its flow f-<id>): the loop to the valve, then the open side of the valve.
+    // With an exhaust air HP in a series pre-heating loop on the return (passive T-junction bypass):
+    // when its pump runs (and not cooling), return water routes through the exhaust HP into the primary HP return and the direct
+    // bypass stays idle; otherwise return water takes the direct bypass (`rl`) and the exhaust HP loop stays idle.
+    const commonFlow = flowLoop || pumped || exhaustHpPumpOn;
+    const preheatActive = !!P.exhaustHp && exhaustHpPumpOn && !cooling;
     const pipes = {
-      vl: flowLoop || pumped, rl: flowLoop || pumped, 'vl-dhw': flowDhw, 'rl-dhw': flowDhw,
+      vl: P.exhaustHp ? commonFlow : (flowLoop || pumped),
+      rl: P.exhaustHp ? (!preheatActive && (flowLoop || pumped)) : (flowLoop || pumped),
+      'vl-dhw': flowDhw, 'rl-dhw': flowDhw,
       'vl-buf': heatLoop, 'rl-buf': heatLoop, 'byp-vl': heatLoop, 'byp-rl': heatLoop,
     };
+    if (P.exhaustHp) {
+      Object.assign(pipes, {
+        'rl-common': commonFlow,
+        'exhaust-hp-vl': preheatActive, 'exhaust-hp-rl': preheatActive,
+        'exhaust-hp-air-in': exhaustHpFanOn, 'exhaust-hp-air-out': exhaustHpFanOn,
+      });
+    }
     if (P.boiler) pipes.boiler = flowLoop || pumped;
     if (P.series) Object.assign(pipes, { 'sb-vl': heatLoop && !bypass, 'sb-a': heatLoop && bypass, 'sb-b': heatLoop && !bypass });
     // A fresh-water station on the buffer has no diverter valve: hot-water operation heats the buffer along the heating path.
@@ -7652,6 +8037,46 @@ class HeatpumpFlowCard extends HTMLElement {
     circuits.slice(1).forEach(({ n }) => { pipes[`hc-up${n}`] = pipes[`hc-down${n}`] = circuits.slice(n - 1).some((c) => c.on); });
     // With several circuits the first metres of flow and return feed all of them: they flow when any circuit flows.
     if (circuits.length > 1) { const trunk = circuits.some((c) => c.on); pipes['hc-trunk-vl'] = trunk; pipes['hc-trunk-rl'] = trunk; }
+    // Generic floor heating manifolds (manifold_1 .. manifold_5): each manifold flows when distribution is active and at least one
+    // of its valves/circuits is open (or no valves are configured).
+    let manifolds = [];
+    let manifoldPump = false;
+    if (hasManifolds) {
+      const layout = this._manifoldLayout();
+      const rawMf = layout.items.map((m) => {
+        const valves = m.valves.map((v) => ({ ...v, on: this._valveActive(v.entity) }));
+        const activeCount = valves.filter((v) => v.on).length;
+        return { ...m, valves, activeCount, totalCount: valves.length, hasValves: valves.length > 0 };
+      });
+      const hcMode = this._norm(this._maps.hc, this._s('hc_mode'));
+      const hasHcPump = this._has('hc_pump') && !sharedPump;
+      const anyValveOpen = rawMf.some((m) => m.hasValves && m.activeCount > 0);
+      const distActive = !bypass && (hasHcPump ? this._pumpOn('hc_pump')
+        : this._has('hc_mode') ? ['heating', 'cooling'].includes(hcMode)
+          : (heatLoop || exhaustHpPumpOn || (P.buffer && anyValveOpen)));
+      manifolds = rawMf.map((m) => {
+        const open = m.hasValves ? m.activeCount > 0 : true;
+        const on = distActive && open;
+        pipes[`mf-vl-${m.index}`] = on;
+        pipes[`mf-rl-${m.index}`] = on;
+        pipes[`mf-loop-${m.index}`] = on;
+        return { ...m, on };
+      });
+      const byIdx = new Map(manifolds.map((m) => [m.index, m.on]));
+      const anyMf = manifolds.some((m) => m.on);
+      pipes['mf-trunk-vl'] = anyMf;
+      pipes['mf-trunk-rl'] = anyMf;
+      layout.supplySegs.forEach((seg) => { pipes[seg.id] = seg.feeds.some((idx) => byIdx.get(idx)); });
+      layout.returnSegs.forEach((seg) => { pipes[seg.id] = seg.feeds.some((idx) => byIdx.get(idx)); });
+      manifoldPump = hasHcPump ? this._pumpOn('hc_pump') : (anyMf || heatLoop);
+    }
+    // Reverse flow animation on the primary heat pump loop during defrost or cooling mode.
+    const reversePipes = {};
+    if (defrost || cooling) {
+      ['vl', 'rl', 'rl-common', 'vl-buf', 'rl-buf', 'byp-vl', 'byp-rl'].forEach((id) => {
+        if (pipes[id]) reversePipes[id] = true;
+      });
+    }
     // Ground and water sources: the source loop runs with the compressor.
     if (this._sourceType !== 'air') ['src', 'src-in', 'src-out'].forEach((id) => { pipes[id] = running; });
     // Solar thermal: the collector loop runs with the solar pump.
@@ -7660,14 +8085,15 @@ class HeatpumpFlowCard extends HTMLElement {
 
     return {
       rawMode, status, hp, dhwMode, bufMode, power, vol, running, boilerRunning, generatorMode, generatorRunning, defrost, cooling, valveDhw,
+      exhaustHp: { pumpOn: exhaustHpPumpOn, fanOn: exhaustHpFanOn, pumpVal: exhaustHpPumpVal, fanVal: exhaustHpFanVal, alarm: exhaustHpAlarm },
       toDhw, toHeat, loop, circ, flowDhw, flowHeat, flowLoop, bypass, heatLoop,
       // The heat pump's own primary pump runs with a flow rate, else with the hot-water or heating loop.
-      primaryPump: primaryRuns ?? loop,
+      primaryPump: primaryRuns ?? (P.exhaustHp ? (running || (!exhaustHpPumpOn && loop)) : loop),
       // The pump reports off while the flow sensor still reads water moving through the loop (#416): the value stays visible.
       passiveFlow: pumpKnown && !primaryRuns && vol > 0,
       // The DHW coil heats while the valve charges the tank.
       coil: toDhw,
-      solar, circuits, pipes,
+      solar, circuits, manifolds, manifoldPump, pipes, reversePipes,
     };
   }
 
@@ -7688,7 +8114,12 @@ class HeatpumpFlowCard extends HTMLElement {
     this._runningNow = running;
     const tFlow = this._n('flow'); const tRet = this._n('return');
     const tBoiler = this._n('boiler_flow');
-    const tCommonFlow = boilerRunning && Number.isFinite(tBoiler) ? tBoiler : tFlow;
+    const tSupplyHeater = this._n('supply_heater_temp');
+    const tExhaustHpFlow = this._n('exhaust_hp_flow'); const tExhaustHpRet = this._n('exhaust_hp_return');
+    const supplyHeaterLv = P.supplyHeater && this._has('heater') ? this._level('heater') : 0;
+    const tCommonFlow = P.supplyHeater && Number.isFinite(tSupplyHeater) && (supplyHeaterLv > 0 || (!Number.isFinite(tFlow) && !F.exhaustHp?.pumpOn))
+      ? tSupplyHeater
+      : (P.exhaustHp && F.exhaustHp?.pumpOn && !running && Number.isFinite(tExhaustHpFlow) ? tExhaustHpFlow : (boilerRunning && Number.isFinite(tBoiler) ? tBoiler : tFlow));
     const spread = Number.isFinite(tFlow) && Number.isFinite(tRet) ? tFlow - tRet : NaN;
 
     // A cascade with `units` (#173): heat is the sum of the units' paired heat values, only when every pair is complete; the
@@ -7741,8 +8172,17 @@ class HeatpumpFlowCard extends HTMLElement {
     });
     hcs.slice(1).forEach(({ n }) => { paths[`f-hc-up${n}`] = paths[`f-hc-down${n}`] = groupDur(hcs.slice(n - 1)) / speed; });
     if (hcs.length > 1) paths['f-hc-trunk-vl'] = paths['f-hc-trunk-rl'] = groupDur(hcs) / speed;
+    const exhaustHpFanDur = !F.exhaustHp?.fanOn ? 0
+      : Number.isFinite(F.exhaustHp.fanVal) ? Math.min(Math.max(2.4 - (F.exhaustHp.fanVal > 100 ? F.exhaustHp.fanVal / 500 : F.exhaustHp.fanVal / 55), 0.5), 2.4) : 1.4;
+    const exhaustHpFlowDur = !F.exhaustHp?.pumpOn ? 0
+      : Number.isFinite(F.exhaustHp.pumpVal) ? Math.min(Math.max(2.6 - (F.exhaustHp.pumpVal / 100) * 1.8, 0.7), 2.8) : 1.6;
+    if (P.exhaustHp) {
+      if (exhaustHpFlowDur > 0) { paths['f-exhaust-hp-vl'] = exhaustHpFlowDur / speed; paths['f-exhaust-hp-rl'] = exhaustHpFlowDur / speed; }
+      if (exhaustHpFanDur > 0) { paths['f-exhaust-hp-air-in'] = (exhaustHpFanDur * 1.1) / speed; paths['f-exhaust-hp-air-out'] = (exhaustHpFanDur * 1.1) / speed; }
+    }
     this._speedDurs = {
-      flow: dur / speed, fan: fanDur / speed, pump: pumpDur / speed, paths,
+      flow: dur / speed, fan: fanDur / speed, exhaustHpFan: exhaustHpFanDur / speed,
+      exhaustHpPump: (exhaustHpFlowDur > 0 ? exhaustHpFlowDur : pumpDur) / speed, pump: pumpDur / speed, paths,
       primary: (Number.isFinite(vol) && vol > 0 ? Math.min(Math.max(800 / vol, 0.6), 30) : pumpDur) / speed,
     };
     this.style.setProperty('--hfc-electrical', scaled(1.1));
@@ -7756,10 +8196,23 @@ class HeatpumpFlowCard extends HTMLElement {
     // pipes
     const cFlow = defrost || cooling ? hfcVar('defrost') : this._vlColor(tCommonFlow);
     const cRet = this._rlColor(tRet);
+    const cCommonRet = this._rlColor(Number.isFinite(tRet) ? tRet : tExhaustHpRet);
     const stroke = (id, c) => { const el = this._$(`p-${id}`); if (el) el.style.setProperty('--pc', c); };
     ['vl', 'vl-dhw', 'vl-buf', 'byp-vl'].forEach((id) => stroke(id, cFlow));
-    ['rl', 'rl-dhw', 'rl-buf', 'byp-rl'].forEach((id) => stroke(id, cRet));
-    const pipe = (id, on) => { this._cls(`p-${id}`, on); this._cls(`f-${id}`, on); };
+    stroke('rl', cRet);
+    ['rl-common', 'rl-dhw', 'rl-buf', 'byp-rl'].forEach((id) => stroke(id, P.exhaustHp ? cCommonRet : cRet));
+    if (P.exhaustHp) {
+      stroke('exhaust-hp-vl', this._vlColor(tExhaustHpFlow));
+      stroke('exhaust-hp-rl', this._rlColor(Number.isFinite(tExhaustHpRet) ? tExhaustHpRet : tRet));
+    }
+    const pipe = (id, on) => {
+      this._cls(`p-${id}`, on);
+      const fl = this._$(`f-${id}`);
+      if (fl) {
+        fl.classList.toggle('on', !!on);
+        fl.classList.toggle('reverse', !!(on && F.reversePipes?.[id]));
+      }
+    };
     Object.entries(F.pipes).forEach(([id, on]) => pipe(id, on));
     // The primary pump's speed follows the flow rate, so a sniffing pump with a few l/h turns slowly.
     this._cls('impeller-primary', F.primaryPump);
@@ -7776,7 +8229,78 @@ class HeatpumpFlowCard extends HTMLElement {
       stroke('fws-a', this._vlColor(this._n(top))); stroke('fws-b', this._rlColor(this._n(bottom)));
     }
 
-    if (P.hc || this._hcCount > 1) {
+    if (P.manifolds && F.manifolds?.length) {
+      const pick = (...v) => v.find((x) => Number.isFinite(x)) ?? NaN;
+      const hcFlowId = this._e.hc_flow || this._config?.entities?.hc_flow || this._config?.entities?.hc1_flow;
+      const hcRetId = this._e.hc_return || this._config?.entities?.hc_return || this._config?.entities?.hc1_return;
+      const readNum = (key, id) => {
+        if (this._has(key)) return this._n(key);
+        const v = id ? parseFloat(this._hass?.states?.[id]?.state) : NaN;
+        return Number.isFinite(v) ? v : NaN;
+      };
+      const tHcFlow = readNum('hc_flow', hcFlowId);
+      const tHcRet = readNum('hc_return', hcRetId);
+      const measuredBuffer = !P.configuredBuffer || ['buffer_top', 'buffer_middle', 'buffer_bottom'].some((k) => this._has(k));
+      const tMfVl = pick(tHcFlow, ...(measuredBuffer ? [this._n('buffer_top'), tCommonFlow] : []));
+      const tMfRl = pick(tHcRet, ...(measuredBuffer ? [this._n('buffer_bottom'), tRet] : []));
+      const cMfVl = cooling ? hfcVar('defrost') : this._vlColor(tMfVl);
+      const cMfRl = this._rlColor(tMfRl);
+      const mfLayout = this._manifoldLayout();
+      stroke('mf-trunk-vl', cMfVl); stroke('mf-trunk-rl', cMfRl);
+      mfLayout.supplySegs.forEach((seg) => stroke(seg.id, cMfVl));
+      mfLayout.returnSegs.forEach((seg) => stroke(seg.id, cMfRl));
+      this._cls('impeller', F.manifoldPump);
+      this._txt('t-mf-hc-vl', Number.isFinite(tHcFlow) ? this._t(tHcFlow) : '');
+      this._txt('t-mf-hc-rl', Number.isFinite(tHcRet) ? this._t(tHcRet) : '');
+      this._txt('t-buf-hc-flow', Number.isFinite(tHcFlow) ? this._t(tHcFlow) : '');
+      if (this._has('hc_pump')) {
+        const pVal = this._n('hc_pump');
+        const pUnit = this._st('hc_pump')?.attributes?.unit_of_measurement || '%';
+        this._txt('t-mf-hc-pump', Number.isFinite(pVal) && pVal > 0 ? `${this._fmt(pVal, 0)} ${pUnit}`.trim() : '');
+      }
+      F.manifolds.forEach((m) => {
+        stroke(`mf-vl-${m.index}`, cMfVl); stroke(`mf-rl-${m.index}`, cMfRl); stroke(`mf-loop-${m.index}`, cMfVl);
+        const box = this._$(`mf-box-${m.index}`);
+        if (box) { box.classList.toggle('on', m.on); box.classList.toggle('cool', m.on && cooling); }
+        const tempInfo = this._manifoldTemp(m);
+        this._txt(`t-mf-temp-${m.index}`, Number.isFinite(tempInfo.value) ? this._t(tempInfo.value) : '');
+        let statusText = '';
+        if (m.hasValves) {
+          if (m.totalCount === 1 && !m.valves[0].entity.startsWith('climate.') && Number.isFinite(parseFloat(this._hass.states[m.valves[0].entity]?.state))) {
+            const val = parseFloat(this._hass.states[m.valves[0].entity].state);
+            const u = this._hass.states[m.valves[0].entity]?.attributes?.unit_of_measurement;
+            statusText = val > 0 ? (u ? `${this._fmt(val, 0)} ${u}` : i.circuits_count.replace('{a}', this._fmt(val, 0))) : i.circuits_closed;
+          } else {
+            statusText = m.activeCount > 0 ? i.circuits_active.replace('{a}', m.activeCount).replace('{n}', m.totalCount) : i.circuits_closed;
+          }
+        } else {
+          statusText = m.on ? i.running : i.circuits_closed;
+        }
+        this._txt(`t-mf-status-${m.index}`, statusText);
+        m.valves.forEach((v, vi) => {
+          const vel = this._$(`mf-v-${m.index}-${vi}`);
+          if (vel) {
+            const { pct, isPercent } = this._valvePercent(v.entity);
+            vel.classList.toggle('on', v.on);
+            vel.classList.toggle('cool', v.on && cooling);
+            const pie = this._$(`mf-vp-${m.index}-${vi}`);
+            if (pie) {
+              const cx = parseFloat(vel.dataset.cx); const cy = parseFloat(vel.dataset.cy); const r = parseFloat(vel.dataset.r);
+              pie.setAttribute('d', this._pieSlicePath(cx, cy, r, pct));
+            }
+            const st = this._hass.states[v.entity];
+            const clickEntity = v.climate || v.entity;
+            const name = v.name || this._entityName(clickEntity);
+            const valTxt = isPercent ? `${this._fmt(pct, 0)}%`
+              : (st ? (v.entity.startsWith('climate.') ? (st.attributes?.hvac_action || st.state) : `${st.state}${st.attributes?.unit_of_measurement ? ` ${st.attributes.unit_of_measurement}` : ''}`) : '–');
+            const tip = `${name}: ${valTxt}`;
+            vel.dataset.a11y = tip;
+            const titleEl = this._$(`mf-vt-${m.index}-${vi}`);
+            if (titleEl && titleEl.textContent !== tip) titleEl.textContent = tip;
+          }
+        });
+      });
+    } else if (P.hc || this._hcCount > 1) {
       const pick = (...v) => v.find((x) => Number.isFinite(x)) ?? NaN;
       // The shared trunk carries the water before it splits. An explicitly drawn, unmeasured buffer decouples the circuits, so
       // heat-pump temperatures are not copied to its circuit side; own circuit sensors still colour that side below.
@@ -7870,12 +8394,54 @@ class HeatpumpFlowCard extends HTMLElement {
     }
 
     // heaters
-    [['heater', 'inline'], ...this._tankHeaters('dhw'), ...this._tankHeaters('buffer')].forEach(([key, id]) => {
+    [['heater', P.supplyHeater ? 'supply' : 'inline'], ...this._tankHeaters('dhw'), ...this._tankHeaters('buffer')].forEach(([key, id]) => {
       const el = this._$(`heater-${id}`); if (!el) return;
       const lv = this._level(key);
       el.classList.toggle('on', lv > 0); el.classList.toggle('stage2', lv > 1);
       el.querySelector('.waves')?.classList.toggle('on', lv > 0);
     });
+    if (P.supplyHeater && this._has('supply_heater_temp')) {
+      this._txt('t-supply-heater', Number.isFinite(tSupplyHeater) ? this._t(tSupplyHeater) : '');
+    }
+
+    // Exhaust air heat pump
+    if (P.exhaustHp) {
+      this._cls('exhaust-hp-fan', F.exhaustHp.fanOn);
+      this._cls('exhaust-hp-box', F.exhaustHp.pumpOn || F.exhaustHp.fanOn);
+      this._cls('impeller-exhaust-hp', F.exhaustHp.pumpOn && !cooling);
+      const tAirIn = this._n('exhaust_hp_air_in');
+      this._txtPre('t-exhaust-hp-air-in', i.exhaust_hp_air_in, this._has('exhaust_hp_air_in') && Number.isFinite(tAirIn) ? this._t(tAirIn) : '');
+      const tAirOut = this._n('exhaust_hp_air_out');
+      if (this._has('exhaust_hp_air_out') && Number.isFinite(tAirOut)) {
+        this._txtPre('t-exhaust-hp-air-out', i.exhaust_hp_air_out, this._t(tAirOut));
+      } else {
+        const ao = this._$('t-exhaust-hp-air-out'); if (ao) ao._k = '';
+        this._txt('t-exhaust-hp-air-out', i.exhaust_hp_air_out);
+      }
+      const fmtSpeed = (key, val, on) => {
+        if (!this._has(key)) return '';
+        if (Number.isFinite(val)) {
+          const u = this._st(key)?.attributes?.unit_of_measurement || '%';
+          return val > 0 ? `${this._fmt(val, 0)} ${u}`.trim() : i.exhaust_hp_off;
+        }
+        return on ? i.running : i.exhaust_hp_off;
+      };
+      const fanTxt = fmtSpeed('exhaust_hp_fan', F.exhaustHp.fanVal, F.exhaustHp.fanOn);
+      const hasNumericPump = this._has('exhaust_hp_pump') && Number.isFinite(F.exhaustHp.pumpVal);
+      const pumpUnit = this._st('exhaust_hp_pump')?.attributes?.unit_of_measurement || '%';
+      const tEvap = this._n('exhaust_hp_evap');
+      this._txt('t-exhaust-hp-fan', fanTxt ? `${i.exhaust_hp_fan} ${fanTxt}` : '');
+      this._txt('t-exhaust-hp-pump-badge', hasNumericPump ? `${this._fmt(F.exhaustHp.pumpVal, 0)} ${pumpUnit}`.trim() : '');
+      this._txt('t-exhaust-hp-pump', !hasNumericPump && this._has('exhaust_hp_pump') && !F.exhaustHp.pumpOn ? `${i.exhaust_hp_pump} ${i.exhaust_hp_off}` : '');
+      this._txt('t-exhaust-hp-evap', this._has('exhaust_hp_evap') && Number.isFinite(tEvap) ? `${i.exhaust_hp_evap} ${this._t(tEvap)}` : '');
+      this._txt('t-exhaust-hp-vl', this._has('exhaust_hp_flow') && Number.isFinite(tExhaustHpFlow) ? this._t(tExhaustHpFlow) : '');
+      this._txt('t-exhaust-hp-rl', this._has('exhaust_hp_return') && Number.isFinite(tExhaustHpRet) ? this._t(tExhaustHpRet) : '');
+      const alarmEl = this._$('exhaust-hp-alarm');
+      if (alarmEl) {
+        alarmEl.classList.toggle('on', F.exhaustHp.alarm);
+        alarmEl.dataset.a11y = `${i.exhaust_hp_alarm}: ${this._s('exhaust_hp_alarm') ?? '–'}`;
+      }
+    }
 
     if (P.boiler) {
       this._cls('boiler', boilerRunning);
@@ -7894,7 +8460,22 @@ class HeatpumpFlowCard extends HTMLElement {
 
     this._txtPre('t-vl', 'VL', this._has('flow') ? this._t(tFlow) : '');
     this._txtPre('t-rl', 'RL', this._has('return') ? this._t(tRet) : '');
-    this._txt('t-vol', this._has('volume') && (flowLoop || F.passiveFlow) && Number.isFinite(vol) ? this._flowText(vol) : '');
+    const volTxt = this._has('volume') && (flowLoop || F.passiveFlow) && Number.isFinite(vol) ? this._flowText(vol) : '';
+    this._txt('t-vol', volTxt);
+    const volPill = this._$('vol-pill');
+    if (volPill) {
+      volPill.style.display = volTxt ? '' : 'none';
+      const bg = this._$('vol-pill-bg');
+      const txtEl = this._$('t-vol');
+      if (bg && txtEl && volTxt) {
+        let tw = 0;
+        try { tw = txtEl.getComputedTextLength(); } catch (err) { tw = 0; }
+        const w = Math.min(56, Math.max(44, Math.ceil((tw > 0 ? tw : volTxt.length * 6.2) + 10)));
+        const cx = parseFloat(txtEl.getAttribute('x')) || 357;
+        bg.setAttribute('x', (cx - w / 2).toFixed(1));
+        bg.setAttribute('width', w.toFixed(1));
+      }
+    }
 
     // heat pump
     this._cls('fan', fanOn); this._cls('fan2', fanOn);
@@ -7918,7 +8499,17 @@ class HeatpumpFlowCard extends HTMLElement {
     // With units, an estimated heat stands in for the display only; the COP needs every pair complete (#173).
     const cop = running && hpPower > 50 && heat > 0 && this._sumComplete('power') && (units ? units.every((u) => u.complete) : this._sumComplete('heat'))
       ? (heat * 1000) / hpPower : NaN;
-    this._txt('t-hp-cop', Number.isFinite(cop) ? `COP ${heatEstimated ? '≈' : ''}${this._fmt(cop, 1)}` : '');
+    const hpCopEl = this._$('t-hp-cop');
+    if (Number.isFinite(cop)) {
+      this._txt('t-hp-cop', `COP ${heatEstimated ? '≈' : ''}${this._fmt(cop, 1)}`);
+      if (hpCopEl) hpCopEl.classList.add('strong');
+    } else if (!running && Number.isFinite(hpPower)) {
+      this._txt('t-hp-cop', `${this._fmt(hpPower, 0)} W`);
+      if (hpCopEl) hpCopEl.classList.remove('strong');
+    } else {
+      this._txt('t-hp-cop', '');
+      if (hpCopEl) hpCopEl.classList.add('strong');
+    }
     const hpHeat = this._$('t-hp-heat');
     if (hpHeat) {
       this._txt('t-hp-heat', running ? (heatTxt || (Number.isFinite(hpPower) ? `${this._fmt(hpPower, 0)} W` : i.running)) : i.compressor_off);
@@ -7943,9 +8534,10 @@ class HeatpumpFlowCard extends HTMLElement {
     // valve + tanks
     if (P.dhw) {
       const arrow = this._$('valve-arrow');
+      const vx = P.supplyHeater ? 460 : 420;
       // While water flows the arrow follows its path. At a standstill it shows the position the valve reports: many units turn
       // it to the tank before the compressor starts, or leave it there in summer (#367). Without a valve entity it rests on heating.
-      if (arrow) arrow.setAttribute('transform', toDhw || (!loop && valveDhw) ? '' : 'rotate(180 420 250)');
+      if (arrow) arrow.setAttribute('transform', toDhw || (!loop && valveDhw) ? '' : `rotate(180 ${vx} 250)`);
       const valveText = loop ? (toDhw ? i.valve_dhw : (cooling ? i.valve_cooling : i.valve_heating)) : '';
       this._txt('t-valve', valveText);
       // The valve label stands between the hot-water flow and the tank (x 432 to 520): a longer word is compressed to fit.
@@ -8052,17 +8644,9 @@ class HeatpumpFlowCard extends HTMLElement {
     chip.textContent = `${modeTxt}${running ? ` · ${i.running}` : ''}`;
     chip.className = `chip mode-${defrost ? 'defrost' : cooling ? 'cool' : toDhw ? 'dhw' : toHeat ? 'heat' : 'idle'}`;
     this._badges.forEach((b, n) => this._cls(`chip-b${n}`, ['on', 'true', 'home', 'open', 'ein'].includes(String(this._hass.states[b.entity]?.state).toLowerCase())));
-    const errs = this._errors.filter((id) => {
-      const state = this._hass.states[id]?.state;
-      if (state === undefined) return false;
-      const raw = String(state).trim(); const normalized = raw.toLowerCase(); const value = Number(raw);
-      // error_ok also names numeric codes that are no error (NIBE alarm 183 = defrost, #253).
-      if (this._errorOk.includes(normalized)) return false;
-      if (Number.isFinite(value)) return value !== 0;
-      if (normalized === 'on') return true;
-      if (['unknown', 'unavailable', 'off', ''].includes(normalized)) return false;
-      return this._errorOk.length > 0 && !this._errorOk.includes(normalized);
-    });
+    const errorIds = P.exhaustHp && this._e.exhaust_hp_alarm && !this._errors.includes(this._e.exhaust_hp_alarm)
+      ? [...this._errors, this._e.exhaust_hp_alarm] : this._errors;
+    const errs = errorIds.filter((id) => this._isErrorState(this._hass.states[id]?.state));
     const prog = this._program();
     const pc = this._$('chip-program');
     const progKind = prog && prog.kind !== 'none' ? prog.kind : '';
@@ -8134,8 +8718,8 @@ class HeatpumpFlowCard extends HTMLElement {
     };
     const all = (sel) => this.shadowRoot.querySelectorAll(sel);
     all('.flow').forEach((el) => set(el, d.paths?.[el.id] ?? d.flow));
-    all('.fan').forEach((el) => set(el, d.fan));
-    all('.impeller').forEach((el) => set(el, el.id === 'impeller-primary' ? d.primary : d.pump));
+    all('.fan').forEach((el) => set(el, el.id === 'exhaust-hp-fan' ? d.exhaustHpFan : d.fan));
+    all('.impeller').forEach((el) => set(el, el.id === 'impeller-primary' ? d.primary : el.id === 'impeller-exhaust-hp' ? d.exhaustHpPump : d.pump));
   }
 }
 
@@ -8236,6 +8820,40 @@ HeatpumpFlowCard.styles = `
   .pipe.on { stroke: var(--pc, var(--hfc-muted)); }
   .flow { fill: none; stroke: ${hfcVar('flow-dash')}; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 3 17; opacity: 0; pointer-events: none; }
   .flow.on { opacity: 1; animation: hfc-dash 1s linear infinite; }
+  .flow.on.reverse { animation-name: hfc-dash-rev; }
+  .indoor-unit { fill: color-mix(in srgb, var(--secondary-background-color, rgba(127,127,127,.12)) 55%, transparent); stroke: var(--divider-color, rgba(127,127,127,.4)); stroke-width: 1.8; stroke-dasharray: 7 5; }
+  .indoor-title { font-size: 13px; font-weight: 700; letter-spacing: .04em; fill: var(--hfc-muted); }
+  .exhaust-hp-duct { stroke-width: 10; }
+  .exhaust-hp-duct.air-in { --pc: ${hfcVar('heat')}; }
+  .exhaust-hp-duct.air-out { --pc: ${hfcVar('cool')}; }
+  .duct-arrow { fill: none; stroke: var(--hfc-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .7; pointer-events: none; }
+  .exhaust-hp-val { font-size: calc(13.5px * var(--ku, 1)); fill: var(--hfc-muted); font-weight: 500; }
+  .exhaust-hp-pipe-label { font-size: calc(13px * var(--kp, 1)); }
+  .vol-pill-bg { fill: #1c1c1c; stroke: rgba(255, 255, 255, .24); stroke-width: 1; }
+  .vol-pill-text { font-size: 11px; font-weight: 600; fill: #f3f4f6; }
+  .exhaust-hp-pump-speed, .mf-pump-speed { paint-order: stroke; stroke: var(--card-background-color, #fff); stroke-width: 4px; stroke-linejoin: round; }
+  .exhaust-hp-alarm circle { fill: var(--disabled-text-color, #9e9e9e); opacity: .35; transition: fill .3s, opacity .3s; }
+  .exhaust-hp-alarm.on circle { fill: ${hfcVar('hot')}; opacity: 1; filter: url(#glow); animation: hfc-pulse 1.4s ease-in-out infinite; }
+  .supply-heater-temp { font-size: calc(13px * var(--kp, 1)); }
+  .supply-heater.on .heater-box { stroke: ${hfcVar('heat')}; }
+  .supply-heater.on.stage2 .heater-box { stroke: ${hfcVar('hot')}; }
+  .manifold-box { fill: var(--secondary-background-color, rgba(127,127,127,.12)); stroke: var(--divider-color, rgba(127,127,127,.38)); stroke-width: 2; transition: stroke .4s; }
+  .manifold-box.on { stroke: ${hfcVar('heat')}; }
+  .manifold-box.on.cool { stroke: ${hfcVar('cool-strong')}; }
+  .mf-title { font-size: calc(15px * var(--k, 1)); font-weight: 600; }
+  .mf-temp { font-size: calc(16px * var(--k, 1)); font-weight: 700; }
+  .mf-sub { font-size: calc(12.5px * var(--k2, 1)); fill: var(--hfc-muted); }
+  .manifold.compact .mf-title { font-size: calc(13.5px * var(--k, 1)); }
+  .manifold.compact .mf-temp { font-size: calc(14.5px * var(--k, 1)); }
+  .manifold.compact .mf-sub { font-size: calc(11.5px * var(--k2, 1)); }
+  .mf-bar { stroke-width: 7; }
+  .mf-valve-hit { fill: transparent; }
+  .mf-valve-bg { fill: color-mix(in srgb, #0f172a 82%, var(--card-background-color, #1e293b)); stroke: none; }
+  .mf-valve-pie { fill: ${hfcVar('heat')}; transition: fill .3s; }
+  .mf-valve.on.cool .mf-valve-pie { fill: ${hfcVar('cool-strong')}; }
+  .mf-valve-rim { fill: none; stroke: var(--divider-color, rgba(127,127,127,.6)); stroke-width: 1.5; transition: stroke .3s; }
+  .mf-valve.on .mf-valve-rim { stroke: ${hfcVar('heat')}; }
+  .mf-valve.on.cool .mf-valve-rim { stroke: ${hfcVar('cool-strong')}; }
   .eline { fill: none; stroke-width: 4; stroke-linecap: round; opacity: .18; }
   .eline.pv { stroke: ${hfcVar('pv')}; } .eline.bat { stroke: ${hfcVar('battery')}; } .eline.grid { stroke: ${hfcVar('grid')}; }
   .eflow { fill: none; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.1 18; opacity: 0; pointer-events: none; }
@@ -8531,7 +9149,8 @@ HeatpumpFlowCard.styles = `
     .narrow-focus .pipe-label[id^="t-hc"]:not(.dew-warning), .narrow-focus [id^="t-hc-mode"], .narrow-focus #t-valve, .narrow-focus #t-bypass, .narrow-focus .nf-tail { display: none; }
     .narrow-focus #t-hp-heat { display: inline; font-size: 32px; font-weight: 700; fill: var(--primary-text-color); }
     .narrow-focus #t-hp-heat.off { font-size: 22px; font-weight: 600; fill: var(--hfc-muted); }
-    .narrow-focus #t-hp-cop { font-size: 32px; }
+    .narrow-focus #t-hp-cop.strong { font-size: 32px; }
+    .narrow-focus #t-hp-cop:not(.strong) { font-size: 16px; }
     .narrow-focus #t-vl.nf-big { font-size: 30px; transform: translate(7px, -31px); }
     .narrow-focus #t-rl { font-size: 30px; text-anchor: start; transform: translate(57px, 14px); }
     .narrow-focus #t-room-target { font-size: 28px; transform: translateY(6px); }
@@ -8578,6 +9197,7 @@ HeatpumpFlowCard.styles = `
   /* Each dash animation moves by whole periods of its own dash pattern, so the end of a cycle matches its start (#135):
      water 3 + 17 = 20, power dots 0.1 + 18 = 18.1, coil 5 + 9 = 14. */
   @keyframes hfc-dash { to { stroke-dashoffset: -40; } }
+  @keyframes hfc-dash-rev { to { stroke-dashoffset: 40; } }
   @keyframes hfc-edash { to { stroke-dashoffset: -36.2; } }
   @keyframes hfc-cdash { to { stroke-dashoffset: -42; } }
   @keyframes hfc-spin { to { transform: rotate(360deg); } }
@@ -8883,6 +9503,7 @@ class HeatpumpFlowCardEditor extends HTMLElement {
     const next = value.entities || {};
     const ents = {};
     new Set([...Object.keys(next), ...Object.keys(own), ...Object.keys(this._fromPreset)]).forEach((k) => {
+      if (HFC_MANIFOLD_KEYS.includes(k)) { if (own[k] !== undefined) ents[k] = own[k]; return; }
       const v = next[k];
       if (v) {
         if (v !== this._fromPreset[k] || own[k] === v) ents[k] = v;
@@ -8925,6 +9546,10 @@ class HeatpumpFlowCardEditor extends HTMLElement {
     if (!value.timeline_marks) delete config.timeline_marks;
     else if (Array.isArray(this._config.timeline_marks)) config.timeline_marks = this._config.timeline_marks;
     if (!value.animations || value.animations === 'auto') delete config.animations;
+    if (!value.heater_position || value.heater_position === 'inline') delete config.heater_position;
+    if (!value.indoor_unit) delete config.indoor_unit;
+    if (!value.hp_name) delete config.hp_name;
+    if (!value.exhaust_hp_name) delete config.exhaust_hp_name;
     if (!value.theme || value.theme === 'auto') delete config.theme;
     if (value.fullscreen !== false) delete config.fullscreen;
     if (value.diagnostic !== false) delete config.diagnostic;

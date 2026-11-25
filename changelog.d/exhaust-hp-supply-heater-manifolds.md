@@ -1,0 +1,1 @@
+- Add optional exhaust air heat pump (`exhaust_hp_*`) merged upstream of the electric supply heater (`supply_heater_temp`) and 3-way diverter valve, `indoor_unit` enclosure, reverse flow animation during defrost/cooling, and up to 5 generic clickable floor heating manifolds (`manifold_1`–`manifold_5`).

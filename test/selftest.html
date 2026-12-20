@@ -7127,7 +7127,7 @@
     const cHeat = mount(ehpDemo.config, hassOf(toStates(ehpDemo.states('heat')))); await wait(20);
     const root = cHeat.shadowRoot;
     check(!!root.getElementById('exhaust-hp-box') && root.getElementById('exhaust-hp-fan').classList.contains('on'), 'exhaust air HP box and spinning fan rendered when exhaust_hp_* mapped');
-    check(root.getElementById('f-rl-common').classList.contains('on') && root.getElementById('f-exhaust-hp-rl').classList.contains('on')
+    check(root.getElementById('f-rl-buf').classList.contains('on') && root.getElementById('f-exhaust-hp-rl').classList.contains('on')
       && root.getElementById('f-exhaust-hp-vl').classList.contains('on') && !root.getElementById('f-rl').classList.contains('on')
       && root.getElementById('f-vl').classList.contains('on') && root.getElementById('impeller-exhaust-hp').classList.contains('on'),
       'exhaust air HP pre-heat loop animates while direct T-junction bypass stays idle');
@@ -7224,6 +7224,301 @@
     const cShow = mount({ ...ehpDemo.config, storage: 'combined', language: 'de', show_tank_label: true }, hassOf(toStates(ehpDemo.states('heat')))); await wait(20);
     check([...cShow.shadowRoot.querySelectorAll('.tank-title')].some((t) => t.textContent === 'Kombispeicher'), 'show_tank_label: true shows default localized heading');
     cShow.remove();
+
+    // Circulation trigger service dispatch + control-logic flowchart modal
+    const calls = [];
+    const logicStates = toStates({
+      ...ehpDemo.states('heat'),
+      'binary_sensor.circ': 'off', 'input_button.circ_5min': '2026-11-25T10:00:00',
+      'sensor.f135_fan': ['30', '%'], 'select.fan_mode': 'normal',
+      'sensor.dm': ['-120', 'DM'], 'sensor.gm_heat': ['-60', 'DM'], 'sensor.gm_heater': ['-400', 'DM'],
+      'sensor.cool_dm': ['0', 'DM'], 'sensor.gm_cool': ['60', 'DM'], 'sensor.avg_out': ['2.4', '°C'],
+      'sensor.comp_freq': ['54', 'Hz'], 'sensor.target_vl': ['33.5', '°C'],
+    });
+    const logicHass = hassOf(logicStates);
+    logicHass.callService = (domain, service, data) => calls.push([domain, service, data?.entity_id]);
+    const cLogic = mount({
+      ...ehpDemo.config, language: 'de',
+      entities: {
+        ...ehpDemo.config.entities,
+        circulation: 'binary_sensor.circ', circulation_trigger: 'input_button.circ_5min',
+        exhaust_hp_fan: 'sensor.f135_fan', fan_mode: 'select.fan_mode',
+        degree_minutes: 'sensor.dm', gm_start_heat: 'sensor.gm_heat', gm_start_heater: 'sensor.gm_heater',
+        cool_degree_minutes: 'sensor.cool_dm', gm_start_cool: 'sensor.gm_cool',
+        avg_outdoor_temp: 'sensor.avg_out', compressor_frequency: 'sensor.comp_freq', target_flow: 'sensor.target_vl',
+      },
+    }, logicHass);
+    await wait(20);
+    cLogic.shadowRoot.getElementById('circ-grp').click();
+    check(calls.length === 1 && calls[0][0] === 'input_button' && calls[0][1] === 'press' && calls[0][2] === 'input_button.circ_5min',
+      `clicking circulation_trigger calls input_button.press (${JSON.stringify(calls)})`);
+    cLogic.shadowRoot.getElementById('logic-open').click();
+    const bodyHtml = cLogic.shadowRoot.getElementById('logic-body')?.innerHTML || '';
+    check(!cLogic.shadowRoot.getElementById('logic-modal').hidden && /Nachtabsenkung aktiv/.test(bodyHtml) && /-120/.test(bodyHtml),
+      'control-logic modal opens with live night setback (<40% fan) and degree minutes');
+    cLogic.shadowRoot.getElementById('logic-close').click();
+    check(cLogic.shadowRoot.getElementById('logic-modal').hidden, 'control-logic modal closes via close button');
+    cLogic.remove();
+
+    // Refrigerant toggle (default OFF), defrost cloud, cooling badge, pipe Z-order, and COP smoothing (>= 300 W, <= 8.0)
+    const refStates = toStates({
+      ...ehpDemo.states('heat'),
+      'sensor.defrost_txt': 'NO', 'binary_sensor.cool_st': 'off',
+      'sensor.hg': ['68.5', '°C'], 'sensor.lp': ['4.3', 'bar'], 'sensor.hp_p': ['18.2', 'bar'],
+      'sensor.ttd': ['42', 'min'], 'sensor.cpump': ['72', '%'],
+      'sensor.ehp_h': ['4120', 'h'], 'sensor.ehp_s': ['890', ''],
+      'sensor.hp_power': ['140', 'W'], 'sensor.hp_heat': ['6.9', 'kW'],
+    });
+    const cRef = mount({
+      ...ehpDemo.config, language: 'de',
+      entities: {
+        ...ehpDemo.config.entities,
+        defrost: 'sensor.defrost_txt', status_cooling: 'binary_sensor.cool_st',
+        hot_gas_temp: 'sensor.hg', low_pressure: 'sensor.lp', high_pressure: 'sensor.hp_p',
+        time_to_defrost: 'sensor.ttd', charge_pump: 'sensor.cpump',
+        exhaust_hp_hours: 'sensor.ehp_h', exhaust_hp_starts: 'sensor.ehp_s',
+        power: 'sensor.hp_power', heat: 'sensor.hp_heat',
+      },
+    }, hassOf(refStates));
+    await wait(20);
+    const rCard = cRef.shadowRoot.querySelector('ha-card');
+    check(!rCard.classList.contains('ref-open') && !cRef.shadowRoot.getElementById('defrost-cloud').classList.contains('on')
+      && !cRef.shadowRoot.getElementById('cool-flow-badge').classList.contains('on'),
+      'refrigerant overlay defaults OFF; defrost cloud and cooling badge stay hidden when inactive');
+    check(cRef.shadowRoot.getElementById('t-hp-cop').textContent === '',
+      'COP is suppressed during compressor ramp-down when power < 300 W (no COP 49.7 spike)');
+    cRef.shadowRoot.getElementById('ref-toggle').click();
+    check(rCard.classList.contains('ref-open') && /68,5/.test(cRef.shadowRoot.getElementById('t-ref-hp-hotgas').textContent)
+      && /42 min/.test(cRef.shadowRoot.getElementById('t-ref-hp-defrost-t').textContent)
+      && /72 %/.test(cRef.shadowRoot.getElementById('t-ref-hp-cpump').textContent)
+      && /4\.?120 h/.test(cRef.shadowRoot.getElementById('t-exhaust-hp-hours').textContent),
+      'refrigerant toggle reveals clickable refrigerant metrics in both HP boxes');
+    cRef.hass = hassOf(toStates({ ...ehpDemo.states('heat'), 'sensor.defrost_txt': 'YES', 'binary_sensor.cool_st': 'on' }));
+    await wait(20);
+    check(cRef.shadowRoot.getElementById('defrost-cloud').classList.contains('on')
+      && cRef.shadowRoot.getElementById('cool-flow-badge').classList.contains('on'),
+      'defrost YES activates steam cloud and status_cooling on activates cooling badge');
+    cRef.remove();
+
+    // dhw_valve (QN10) priority over mode OFF/HEAT for diverter arrow, label, and DHW vs buffer pipes
+    const qnStates = (valveState, f135Pump = '60') => toStates({
+      ...ehpDemo.states('heat'),
+      'sensor.mode_off': 'OFF', 'binary_sensor.comp_off': 'off', 'sensor.f135_p': [f135Pump, '%'],
+      'sensor.ehp_ret': ['44.2', '°C'], 'sensor.dhw_bot': ['30.4', '°C'],
+      'binary_sensor.qn10': valveState,
+    });
+    const qnCfg = {
+      ...ehpDemo.config, language: 'de', storage: 'combined',
+      entities: {
+        ...ehpDemo.config.entities,
+        mode: 'sensor.mode_off', compressor: 'binary_sensor.comp_off',
+        exhaust_hp_pump: 'sensor.f135_p', exhaust_hp_return: 'sensor.ehp_ret', dhw_bottom: 'sensor.dhw_bot',
+        dhw_valve: 'binary_sensor.qn10',
+      },
+    };
+    const cQn = mount(qnCfg, hassOf(qnStates('on', '60'))); await wait(20);
+    const rlDhwPc = cQn.shadowRoot.getElementById('p-rl-dhw').style.getPropertyValue('--pc');
+    const ehpRlPc = cQn.shadowRoot.getElementById('p-exhaust-hp-rl').style.getPropertyValue('--pc');
+    const rlBypPc = cQn.shadowRoot.getElementById('p-rl-bypass').style.getPropertyValue('--pc');
+    const rlBufD = cQn.shadowRoot.getElementById('p-rl-buf').getAttribute('d') || '';
+    check(cQn.shadowRoot.getElementById('t-valve').textContent === 'Warmwasser'
+      && cQn.shadowRoot.getElementById('valve-arrow').getAttribute('transform') === ''
+      && cQn.shadowRoot.getElementById('f-vl-dhw').classList.contains('on')
+      && cQn.shadowRoot.getElementById('f-rl-dhw').classList.contains('on')
+      && !cQn.shadowRoot.getElementById('f-rl-buf').classList.contains('on'),
+      'dhw_valve on forces DHW path (Warmwasser, arrow up, coil + rl-dhw active, rl-buf idle) even when mode is OFF');
+    check(/flow-hot/.test(rlDhwPc) && rlDhwPc === ehpRlPc && rlBypPc === rlDhwPc && /Q496 495 496 481 V394/.test(rlBufD),
+      'DHW mode colors rl-dhw, exhaust-hp-rl and rl-bypass warm orange/red from exhaust_hp_return and routes rl-buf vertically at x=496');
+    cQn.hass = hassOf(qnStates('off', '60')); await wait(20);
+    check(cQn.shadowRoot.getElementById('t-valve').textContent === 'Heizen'
+      && /rotate\(180/.test(cQn.shadowRoot.getElementById('valve-arrow').getAttribute('transform') || '')
+      && cQn.shadowRoot.getElementById('f-vl-buf').classList.contains('on')
+      && cQn.shadowRoot.getElementById('f-rl-buf').classList.contains('on')
+      && !cQn.shadowRoot.getElementById('f-vl-dhw').classList.contains('on')
+      && /return-hot/.test(cQn.shadowRoot.getElementById('p-exhaust-hp-rl').style.getPropertyValue('--pc'))
+      && /return-hot/.test(cQn.shadowRoot.getElementById('p-rl-bypass').style.getPropertyValue('--pc')),
+      'dhw_valve off routes to heating buffer (Heizen, arrow down, vl-buf + rl-buf active) with cool return color');
+    cQn.hass = hassOf(qnStates('off', '0')); await wait(20);
+    check(cQn.shadowRoot.getElementById('t-valve').textContent === 'Bereit',
+      'dhw_valve off with both heat pumps idle shows Bereit label');
+    cQn.remove();
+
+    // hc_pump & isHcPumpActive: when hc_pump is configured, right pump and manifold pipes depend solely on hc_pump (> 0 or on),
+    // independent of DHW switchover and room valves; without hc_pump, animation stays active while any valve is open.
+    const hcPumpStates = (pumpState, dhwValveState, valvesOpen = true) => {
+      const base = {
+        ...ehpDemo.states('heat'),
+        'binary_sensor.qn10': dhwValveState,
+        'sensor.gp1_pump': pumpState,
+      };
+      if (!valvesOpen) {
+        base['climate.floor1_bath'] = { state: 'heat', attributes: { current_temperature: 22.0, hvac_action: 'idle' } };
+        base['sensor.floor1_bedroom_valve'] = ['0', '%'];
+        base['sensor.floor1_kids_valve'] = ['0', '%'];
+        base['climate.floor2_living'] = { state: 'heat', attributes: { current_temperature: 21.0, hvac_action: 'idle' } };
+        base['binary_sensor.floor2_kitchen_valve'] = 'off';
+        base['binary_sensor.floor3_office_valve'] = 'off';
+      }
+      return toStates(base);
+    };
+    const hcPumpCfg = {
+      ...ehpDemo.config, language: 'de', storage: 'combined',
+      entities: { ...ehpDemo.config.entities, dhw_valve: 'binary_sensor.qn10', hc_pump: 'sensor.gp1_pump' },
+    };
+    const cGp = mount(hcPumpCfg, hassOf(hcPumpStates('on', 'off', true))); await wait(20);
+    check(cGp.shadowRoot.getElementById('impeller').classList.contains('on')
+      && cGp.shadowRoot.getElementById('f-mf-trunk-vl').classList.contains('on')
+      && cGp.shadowRoot.getElementById('f-mf-trunk-rl').classList.contains('on')
+      && cGp.shadowRoot.getElementById('f-mf-vl-1').classList.contains('on'),
+      'hc_pump on spins right impeller and animates manifold pipes');
+    cGp.hass = hassOf(hcPumpStates(['65', '%'], 'on', true)); await wait(20);
+    check(cGp.shadowRoot.getElementById('impeller').classList.contains('on')
+      && cGp.shadowRoot.getElementById('f-mf-trunk-vl').classList.contains('on')
+      && cGp.shadowRoot.getElementById('f-mf-trunk-rl').classList.contains('on')
+      && /65 %/.test(cGp.shadowRoot.getElementById('t-mf-hc-pump').textContent),
+      'numeric hc_pump > 0 (%) keeps spinning and animating manifold pipes even during active DHW switchover');
+    cGp.hass = hassOf(hcPumpStates(['45', '%'], 'off', false)); await wait(20);
+    check(cGp.shadowRoot.getElementById('impeller').classList.contains('on')
+      && cGp.shadowRoot.getElementById('f-mf-trunk-vl').classList.contains('on')
+      && cGp.shadowRoot.getElementById('f-mf-vl-1').classList.contains('on')
+      && /45 %/.test(cGp.shadowRoot.getElementById('t-mf-hc-pump').textContent),
+      'hc_pump > 0 keeps spinning and animating manifold pipes even when all room valves are closed');
+    cGp.hass = hassOf(hcPumpStates('off', 'off', true)); await wait(20);
+    check(!cGp.shadowRoot.getElementById('impeller').classList.contains('on')
+      && !cGp.shadowRoot.getElementById('f-mf-trunk-vl').classList.contains('on'),
+      'hc_pump off stops right impeller and dims manifold pipes');
+    cGp.hass = hassOf(hcPumpStates(['0', '%'], 'off', true)); await wait(20);
+    check(!cGp.shadowRoot.getElementById('impeller').classList.contains('on')
+      && !cGp.shadowRoot.getElementById('f-mf-trunk-vl').classList.contains('on'),
+      'numeric hc_pump 0 % stops right impeller and dims manifold pipes');
+    cGp.hass = hassOf(hcPumpStates('unavailable', 'off', true)); await wait(20);
+    check(!cGp.shadowRoot.getElementById('impeller').classList.contains('on')
+      && !cGp.shadowRoot.getElementById('f-mf-trunk-vl').classList.contains('on'),
+      'unavailable hc_pump does not spin impeller or crash');
+    cGp.remove();
+    const cNoGp = mount({ ...ehpDemo.config, language: 'de', storage: 'combined', entities: { ...ehpDemo.config.entities, dhw_valve: 'binary_sensor.qn10' } }, hassOf(hcPumpStates('off', 'on', true))); await wait(20);
+    check(cNoGp.shadowRoot.getElementById('impeller').classList.contains('on')
+      && cNoGp.shadowRoot.getElementById('f-mf-trunk-vl').classList.contains('on'),
+      'without hc_pump, right pump and manifold pipes stay active while at least one valve is open');
+    cNoGp.hass = hassOf(hcPumpStates('off', 'off', false)); await wait(20);
+    check(!cNoGp.shadowRoot.getElementById('impeller').classList.contains('on')
+      && !cNoGp.shadowRoot.getElementById('f-mf-trunk-vl').classList.contains('on'),
+      'without hc_pump, closing all manifold valves stops right pump and manifold pipes');
+    cNoGp.remove();
+
+    // Multi-stage heater_power (kW and W): stage 1 (<= 3.5 kW), stage 2 (<= 6.5 kW), stage 3 (> 6.5 kW), binary fallback, and system COP denominator
+    const hpwrStates = (heaterBin, heaterPwr, totalPowerW = '2000', heatKw = '6.0') => toStates({
+      ...ehpDemo.states('heat'),
+      'binary_sensor.aux_heater': heaterBin,
+      'sensor.aux_heater_power': heaterPwr,
+      'sensor.hp_power': [totalPowerW, 'W'],
+      'sensor.hp_heat': [heatKw, 'kW'],
+    });
+    const hpwrCfg = {
+      ...ehpDemo.config, language: 'de', storage: 'combined',
+      entities: {
+        ...ehpDemo.config.entities,
+        heater: 'binary_sensor.aux_heater',
+        heater_power: 'sensor.aux_heater_power',
+        power: 'sensor.hp_power',
+        heat: 'sensor.hp_heat',
+      },
+    };
+    const cHpwr = mount(hpwrCfg, hassOf(hpwrStates('off', ['0', 'kW']))); await wait(20);
+    const hs = () => cHpwr.shadowRoot.getElementById('heater-supply');
+    const hpt = () => cHpwr.shadowRoot.getElementById('t-heater-power');
+    check(!hs().classList.contains('on') && hpt().textContent === '',
+      'heater stays inactive and hides kW label when heater is off and heater_power is 0');
+    cHpwr.hass = hassOf(hpwrStates('off', ['3.0', 'kW'], '5000', '9.0')); await wait(20);
+    check(hs().classList.contains('on') && hs().classList.contains('stage1') && !hs().classList.contains('stage2')
+      && !hs().classList.contains('stage3') && hpt().textContent === '3,0 kW' && hpt().classList.contains('stage1'),
+      'heater_power 3.0 kW activates stage 1 (<= 3.5 kW) and shows 3,0 kW even when binary heater is off');
+    check(/COP 1,8/.test(cHpwr.shadowRoot.getElementById('t-hp-cop').textContent),
+      'system COP keeps total power (including heater) as denominator (9.0 kW / 5000 W = 1.8)');
+    cHpwr.hass = hassOf(hpwrStates('on', ['6000', 'W'], '8000', '10.0')); await wait(20);
+    check(hs().classList.contains('on') && hs().classList.contains('stage2') && !hs().classList.contains('stage3')
+      && hpt().textContent === '6,0 kW' && hpt().classList.contains('stage2'),
+      'heater_power 6000 W converts to kW, activates stage 2 (<= 6.5 kW), and displays 6,0 kW');
+    cHpwr.hass = hassOf(hpwrStates('on', ['9.0', 'kW'], '11000', '12.1')); await wait(20);
+    check(hs().classList.contains('on') && hs().classList.contains('stage3')
+      && hpt().textContent === '9,0 kW' && hpt().classList.contains('stage3'),
+      'heater_power 9.0 kW activates stage 3 (> 6.5 kW full load) and displays 9,0 kW');
+    cHpwr.hass = hassOf(hpwrStates('on', ['0', 'kW'])); await wait(20);
+    check(hs().classList.contains('on') && hs().classList.contains('stage1') && hpt().textContent === '',
+      'binary heater on still activates heater icon when heater_power is 0');
+    cHpwr.hass = hassOf(hpwrStates('off', 'unavailable')); await wait(20);
+    check(!hs().classList.contains('on') && hpt().textContent === '',
+      'unavailable heater_power stays inactive without crashing');
+    cHpwr.remove();
+
+    // GP6 charge_pump icon + charging-loop speed coupling, GP1 hc_pump % speed coupling, and heater_blocked EVU lock
+    const pmpStates = (cpPct, volLh, hcPct, blockVal, dhwOn = 'off') => toStates({
+      ...ehpDemo.states('heat'),
+      'sensor.gp6_pct': [String(cpPct), '%'],
+      'sensor.hp_vol_lh': [String(volLh), 'l/h'],
+      'sensor.gp1_pct': [String(hcPct), '%'],
+      'sensor.evu_block': blockVal,
+      'binary_sensor.qn10': dhwOn,
+    });
+    const pmpCfg = {
+      ...ehpDemo.config, language: 'de', storage: 'combined',
+      entities: {
+        ...ehpDemo.config.entities,
+        charge_pump: 'sensor.gp6_pct',
+        volume: 'sensor.hp_vol_lh',
+        hc_pump: 'sensor.gp1_pct',
+        heater_blocked: 'sensor.evu_block',
+        dhw_valve: 'binary_sensor.qn10',
+      },
+    };
+    const cPmp = mount(pmpCfg, hassOf(pmpStates(30, 400, 30, 'add', 'off'))); await wait(20);
+    const gp6SlowSpin = cPmp._speedDurs.chargePump;
+    const chgSlowFlow = cPmp._speedDurs.paths['f-vl'];
+    const gp1SlowSpin = cPmp._speedDurs.pump;
+    const mfSlowFlow = cPmp._speedDurs.paths['f-mf-trunk-vl'];
+    check(cPmp.shadowRoot.getElementById('impeller-charge').classList.contains('on')
+      && cPmp.shadowRoot.getElementById('t-charge-pump').textContent === '30 %'
+      && chgSlowFlow >= 2.0 && chgSlowFlow <= 2.5,
+      `GP6 spins at 30 % and charging loop runs calmly (~2.3s) at 400 l/h (${chgSlowFlow.toFixed(2)}s)`);
+    check(cPmp.shadowRoot.getElementById('heater-supply').classList.contains('blocked')
+      && /EVU-Sperrzeit/.test(cPmp.shadowRoot.getElementById('t-heater-tip').textContent),
+      'heater_blocked "add" draws diagonal lock overlay and shows German EVU tooltip');
+    cPmp.hass = hassOf(pmpStates(90, 1300, 90, 'blocking', 'off')); await wait(20);
+    check(cPmp._speedDurs.chargePump < gp6SlowSpin
+      && cPmp._speedDurs.paths['f-vl'] < 0.9
+      && cPmp._speedDurs.pump < gp1SlowSpin
+      && cPmp._speedDurs.paths['f-mf-trunk-vl'] < mfSlowFlow
+      && cPmp.shadowRoot.getElementById('t-charge-pump').textContent === '90 %'
+      && cPmp.shadowRoot.getElementById('t-mf-hc-pump').textContent === '90 %',
+      'higher GP6/volume (1300 l/h) and GP1 (90 %) speed up impellers and flow durations proportionally');
+    check(cPmp.shadowRoot.getElementById('heater-supply').classList.contains('blocked'),
+      'heater_blocked "blocking" stays blocked');
+    cPmp.hass = hassOf(pmpStates(0, 0, 90, 'off', 'on')); await wait(20);
+    check(!cPmp.shadowRoot.getElementById('impeller-charge').classList.contains('on')
+      && cPmp.shadowRoot.getElementById('t-charge-pump').textContent === ''
+      && cPmp.shadowRoot.getElementById('impeller').classList.contains('on')
+      && !cPmp.shadowRoot.getElementById('heater-supply').classList.contains('blocked')
+      && cPmp.shadowRoot.getElementById('t-heater-tip').textContent === '',
+      'GP6 stops at 0 %, GP1 stays running at 90 % during DHW, and heater_blocked "off" clears lock overlay and tooltip');
+    cPmp.hass = hassOf(pmpStates(0, 0, 40, '1', 'off')); await wait(20);
+    check(cPmp.shadowRoot.getElementById('heater-supply').classList.contains('blocked'),
+      'numeric heater_blocked > 0 activates lock overlay');
+    cPmp.hass = hassOf(pmpStates(0, 0, 40, 'unavailable', 'off')); await wait(20);
+    check(!cPmp.shadowRoot.getElementById('heater-supply').classList.contains('blocked'),
+      'unavailable heater_blocked does not show lock overlay or crash');
+    // Serial preheating color on p-rl directly from entities.return (> 25.0 °C -> warm orange, <= 25.0 °C -> blue)
+    const preheatBase = { ...ehpDemo.states('heat'), 'sensor.hc_ret_low': ['23.6', '°C'], 'sensor.hp_ret_in': ['25.6', '°C'] };
+    const cPre = mount({
+      ...ehpDemo.config, language: 'de', storage: 'combined',
+      entities: { ...ehpDemo.config.entities, hc_return: 'sensor.hc_ret_low', return: 'sensor.hp_ret_in' },
+    }, hassOf(toStates(preheatBase))); await wait(20);
+    check(/flow-cold/.test(cPre.shadowRoot.getElementById('p-rl').style.getPropertyValue('--pc')),
+      'p-rl turns warm orange when entities.return is 25.6 °C (> 25.0 °C) even while hc_return is 23.6 °C');
+    cPre.hass = hassOf(toStates({ ...preheatBase, 'sensor.hp_ret_in': ['23.6', '°C'] })); await wait(20);
+    check(/return-cold/.test(cPre.shadowRoot.getElementById('p-rl').style.getPropertyValue('--pc')),
+      'p-rl stays cool blue when entities.return is 23.6 °C (<= 25.0 °C)');
+    cPre.remove();
+    cPmp.remove();
   }
 
   log.push(`${checks} checks, ${fails.length} failed`);

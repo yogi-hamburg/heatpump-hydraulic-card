@@ -12578,6 +12578,205 @@
     cPmp.remove();
   }
 
+  // Stacked heat-sources timeline bar, consumer routing (DHW/heat/cooling/pool) and single-source compatibility
+  {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const t = (minAgo) => nowSec - minAgo * 60;
+    const pts = (pairs) => pairs.map(([minAgo, s]) => ({ s: String(s), lu: t(minAgo) }));
+    const ehpDemo = setups.find((s) => s.name.includes('Exhaust air HP'));
+    const multiCfg = {
+      ...ehpDemo.config,
+      language: 'de',
+      hp_name: 'F2120-12',
+      exhaust_hp_name: 'F135',
+      timeline: { hours: 6, details: true, sources: 'auto' },
+      mode_map: { OFF: 'idle', HEAT: 'heating', 'HOT WATER': 'dhw', COOLING: 'cooling', POOL: 'pool' },
+      entities: {
+        ...ehpDemo.config.entities,
+        mode: 'sensor.tl_mode',
+        compressor: 'sensor.tl_comp',
+        exhaust_hp_pump: 'sensor.tl_sec',
+        heater_power: 'sensor.tl_tert',
+        dhw_valve: 'binary_sensor.tl_qn10',
+        status_cooling: 'binary_sensor.tl_cool',
+      },
+    };
+    const st = toStates({
+      ...ehpDemo.states('heat'),
+      'sensor.tl_mode': 'OFF',
+      'sensor.tl_comp': '0',
+      'sensor.tl_sec': ['0', '%'],
+      'sensor.tl_tert': ['0', 'kW'],
+      'binary_sensor.tl_qn10': 'off',
+      'binary_sensor.tl_cool': 'off',
+    });
+    // Window layout (minutes ago -> 0):
+    // 300..240: standby with QN10=on (must stay idle!)
+    // 240..180: F135 solo + QN10=on (1-layer secondary -> consumer dhw)
+    // 180..120: F135 + F2120-12 + QN10=off (2-layer stacked -> consumer heat)
+    // 120..90:  F135 + F2120-12 + Heater 3 kW + QN10=on (3-layer stacked -> consumer dhw)
+    // 90..60:   F2120-12 + mode=POOL (1-layer primary -> consumer pool)
+    // 60..30:   status_cooling=on while mode=OFF (consumer cool)
+    // 30..0:    standby
+    const series = {
+      'sensor.tl_mode': pts([[360, 'OFF'], [180, 'HEAT'], [120, 'HOT WATER'], [90, 'POOL'], [60, 'OFF']]),
+      'sensor.tl_comp': pts([[360, '0'], [180, '1'], [60, '0']]),
+      'sensor.tl_sec': pts([[360, '0'], [240, '60'], [90, '0']]),
+      'sensor.tl_tert': pts([[360, '0'], [120, '3.0'], [90, '0']]),
+      'binary_sensor.tl_qn10': pts([[360, 'on'], [180, 'off'], [120, 'on'], [90, 'off']]),
+      'binary_sensor.tl_cool': pts([[360, 'off'], [60, 'on'], [30, 'off']]),
+    };
+    const mkHass = (baseSt, histMap) => ({
+      ...hassOf(baseSt),
+      callWS: (m) => (m.type === 'history/history_during_period'
+        ? Promise.resolve(Object.fromEntries(m.entity_ids.map((id) => [id, histMap[id] || []])))
+        : Promise.resolve({})),
+    });
+
+    const cTl = mount(multiCfg, mkHass(st, series)); await wait(60);
+    const srcBar = cTl.shadowRoot.getElementById('tl-src');
+    const conBar = cTl.shadowRoot.getElementById('tl-bar');
+    check(!!srcBar && !!conBar && srcBar.nextElementSibling === conBar,
+      'multi-source timeline renders stacked heat-sources bar directly above consumer bar');
+    const ssegs = [...srcBar.querySelectorAll('.sseg')];
+    const layerCounts = ssegs.map((el) => el.querySelectorAll('i').length);
+    check(JSON.stringify(layerCounts) === JSON.stringify([1, 2, 3, 1]),
+      `dynamic stacking renders 1, 2, 3 and 1 layers per active generator combination (${layerCounts.join(',')})`);
+    check(ssegs[0].querySelector('i').classList.contains('src-secondary')
+      && [...ssegs[2].querySelectorAll('i')].map((x) => x.className).join(',') === 'src-tertiary,src-secondary,src-primary',
+      'stacked segments place tertiary on top, secondary in middle and primary at bottom');
+    const cKinds = [...conBar.querySelectorAll('.seg')].map((el) => [...el.classList].find((k) => k.startsWith('k-')));
+    check(JSON.stringify(cKinds) === JSON.stringify(['k-idle', 'k-dhw', 'k-heat', 'k-dhw', 'k-pool', 'k-cool', 'k-idle']),
+      `consumer bar suppresses standby QN10 noise and shows solo-F135 DHW, heat, pool and status_cooling (${cKinds.join(',')})`);
+    const legendTxt = cTl.shadowRoot.getElementById('tl-legend').textContent;
+    check(/F2120-12/.test(legendTxt) && /F135/.test(legendTxt) && /Heizstab/.test(legendTxt) && /Pool/.test(legendTxt) && /Kühlen/.test(legendTxt),
+      `timeline legend lists configured source names and consumer labels (${legendTxt})`);
+    ssegs[1].click(); await wait(20);
+    const detTxt = cTl.shadowRoot.getElementById('tl-detail').textContent;
+    check(/F2120-12 \+ F135/.test(detTxt), `clicking a stacked source segment displays combined source labels (${detTxt})`);
+    ssegs[1].click(); await wait(20);
+    check(cTl.shadowRoot.getElementById('tl-detail').textContent === '', 'clicking the same source segment again clears selection');
+    cTl.remove();
+
+    // Explicit sources: false hides stacked sources bar while keeping consumer bar
+    const cOff = mount({ ...multiCfg, timeline: { hours: 6, details: true, sources: false } }, mkHass(st, series)); await wait(60);
+    check(!cOff.shadowRoot.getElementById('tl-src') && !!cOff.shadowRoot.getElementById('tl-bar'),
+      'timeline.sources: false hides the stacked heat-sources bar');
+    cOff.remove();
+
+    // Single-generator setup keeps standard 1-bar upstream timeline
+    const singleSt = toStates({ 'sensor.s_mode': 'heating', 'binary_sensor.s_comp': 'on' });
+    const singleHist = { 'sensor.s_mode': pts([[360, 'idle'], [180, 'heating'], [60, 'idle']]), 'binary_sensor.s_comp': pts([[360, 'off'], [180, 'on'], [60, 'off']]) };
+    const cSingle = mount({ timeline: true, entities: { mode: 'sensor.s_mode', compressor: 'binary_sensor.s_comp' } }, mkHass(singleSt, singleHist)); await wait(60);
+    check(!cSingle.shadowRoot.getElementById('tl-src') && !!cSingle.shadowRoot.getElementById('tl-bar'),
+      'single-generator setup without secondary source keeps classic 1-bar upstream timeline');
+    cSingle.remove();
+
+    // Closed circulation loop above heating trunk in manifold layout with vertically aligned pumps
+    const circMfSt = toStates({
+      ...ehpDemo.states('heat'),
+      'sensor.bt50_room': ['21.5', '°C'],
+      'binary_sensor.circ_on': 'on',
+    });
+    const cCircMf = mount({
+      ...ehpDemo.config,
+      storage: 'combined',
+      indoor_unit: 'VVM320E',
+      entities: {
+        ...ehpDemo.config.entities,
+        room: 'sensor.bt50_room',
+        circulation: 'binary_sensor.circ_on',
+        manifold_1: { title: 'OG', temp: 'sensor.bt50_room', valves: 'binary_sensor.circ_on' },
+      },
+    }, hassOf(circMfSt)); await wait(25);
+    const circVlD = cCircMf.shadowRoot.getElementById('p-circ-vl')?.getAttribute('d') || '';
+    const circRlD = cCircMf.shadowRoot.getElementById('p-circ-rl')?.getAttribute('d') || '';
+    const circPumpCx = cCircMf.shadowRoot.querySelector('#impeller-circ')?.previousElementSibling?.getAttribute('cx');
+    const hcPumpCx = cCircMf.shadowRoot.querySelector('#impeller')?.previousElementSibling?.getAttribute('cx');
+    check(circVlD.endsWith('686 90 V204') && circRlD === 'M686 204 H614',
+      `manifold circulation loop closes cleanly at (686,204) clear of riser x=714 (${circVlD} / ${circRlD})`);
+    check(circPumpCx === '686' && hcPumpCx === '686',
+      `circulation pump and heating circuit pump align vertically at cx=686 (${circPumpCx} / ${hcPumpCx})`);
+    cCircMf.remove();
+
+    // Combined storage with storage_dhw_share: 55 + manifolds: heating pipes enter/exit below zone line (CZ.z=304) and label clears title
+    const cShare55 = mount({
+      ...ehpDemo.config,
+      storage: 'combined',
+      storage_dhw_share: 55,
+      indoor_unit: 'VVM320E',
+      entities: {
+        ...ehpDemo.config.entities,
+        hc_flow: 'sensor.bt50_room',
+        manifold_1: { title: 'OG', temp: 'sensor.bt50_room', valves: 'binary_sensor.circ_on' },
+      },
+    }, hassOf(circMfSt)); await wait(25);
+    const vlBuf55 = cShare55.shadowRoot.getElementById('p-vl-buf')?.getAttribute('d') || '';
+    const trunkVl55 = cShare55.shadowRoot.getElementById('p-mf-trunk-vl')?.getAttribute('d') || '';
+    const hcLblY55 = +cShare55.shadowRoot.getElementById('t-buf-hc-flow')?.getAttribute('y');
+    check(vlBuf55.endsWith('324 H520') && trunkVl55 === 'M640 324 H714' && hcLblY55 === 356,
+      `storage_dhw_share: 55 keeps heating pipes in heating zone (y=324 > 304) and label clear of title (y=${hcLblY55})`);
+    cShare55.remove();
+
+    // Combined storage with storage_dhw_share: 30 + manifolds: circulation loop stays inside DHW zone (CZ.z=184 -> circRetY=160)
+    const cShare30 = mount({
+      ...ehpDemo.config,
+      storage: 'combined',
+      storage_dhw_share: 30,
+      indoor_unit: 'VVM320E',
+      entities: {
+        ...ehpDemo.config.entities,
+        room: 'sensor.bt50_room',
+        circulation: 'binary_sensor.circ_on',
+        manifold_1: { title: 'OG', temp: 'sensor.bt50_room', valves: 'binary_sensor.circ_on' },
+      },
+    }, hassOf(circMfSt)); await wait(25);
+    const circVl30 = cShare30.shadowRoot.getElementById('p-circ-vl')?.getAttribute('d') || '';
+    const circRl30 = cShare30.shadowRoot.getElementById('p-circ-rl')?.getAttribute('d') || '';
+    const circCy30 = cShare30.shadowRoot.querySelector('#impeller-circ')?.previousElementSibling?.getAttribute('cy');
+    check(circVl30.endsWith('V160') && circRl30 === 'M686 160 H614' && circCy30 === '160',
+      `storage_dhw_share: 30 keeps circulation return and pump inside DHW zone (y=160 < 184; ${circVl30} / ${circRl30} / cy=${circCy30})`);
+    cShare30.remove();
+
+    // Preheated F2120-12 inlet color: stays warm orange at 24.6 °C while F135 preheats (22.5 °C -> 24.6 °C), blue when F135 off
+    const f135PreSt = toStates({
+      ...ehpDemo.states('heat'),
+      'sensor.nibe_comp': '0',
+      'sensor.nibe_mode': 'OFF',
+      'sensor.nibe_ehp_pump': ['60', '%'],
+      'sensor.nibe_hc_rl': ['22.5', '°C'],
+      'sensor.nibe_hp_rl': ['24.6', '°C'],
+      'sensor.nibe_hp_vl': ['24.6', '°C'],
+    });
+    const cF135Pre = mount({
+      ...ehpDemo.config,
+      storage: 'combined',
+      entities: {
+        ...ehpDemo.config.entities,
+        compressor: 'sensor.nibe_comp',
+        mode: 'sensor.nibe_mode',
+        exhaust_hp_pump: 'sensor.nibe_ehp_pump',
+        hc_return: 'sensor.nibe_hc_rl',
+        return: 'sensor.nibe_hp_rl',
+        flow: 'sensor.nibe_hp_vl',
+      },
+    }, hassOf(f135PreSt)); await wait(20);
+    check(/flow-cold/.test(cF135Pre.shadowRoot.getElementById('p-rl').style.getPropertyValue('--pc')),
+      'F2120-12 inlet p-rl stays warm orange at 24.6 °C while F135 preheats through idle F2120-12');
+    cF135Pre.hass = hassOf(toStates({
+      ...ehpDemo.states('heat'),
+      'sensor.nibe_comp': '1',
+      'sensor.nibe_mode': 'HEAT',
+      'sensor.nibe_ehp_pump': ['0', '%'],
+      'sensor.nibe_hc_rl': ['22.5', '°C'],
+      'sensor.nibe_hp_rl': ['24.6', '°C'],
+      'sensor.nibe_hp_vl': ['30.0', '°C'],
+    })); await wait(20);
+    check(/return-cold/.test(cF135Pre.shadowRoot.getElementById('p-rl').style.getPropertyValue('--pc')),
+      'F2120-12 inlet p-rl stays cool blue at 24.6 °C when F135 is off');
+    cF135Pre.remove();
+  }
+
   log.push(`${checks} checks, ${fails.length} failed`);
   document.getElementById('log').textContent = [...log, ...fails.map((f) => `FAIL ${f}`)].join('\n');
   document.getElementById('result').textContent = fails.length ? 'FAIL' : 'PASS';

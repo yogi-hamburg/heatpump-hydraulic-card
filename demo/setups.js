@@ -1403,7 +1403,7 @@ setups.push({
   states: exhaustHpManifoldStates,
   config: {
     title: 'Heat pump + Exhaust air HP', indoor_unit: true,
-    primary_pump: true, power_sources: 'manual',
+    primary_pump: false, power_sources: 'manual',
     mode_map: { HEAT: 'heating', 'HOT WATER': 'dhw', OFF: 'idle' },
     entities: {
       mode: 'sensor.ehp_mode', compressor: 'sensor.ehp_compressor', defrost: 'binary_sensor.ehp_defrost',

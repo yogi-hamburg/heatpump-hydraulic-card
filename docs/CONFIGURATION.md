@@ -142,8 +142,8 @@ Editor section **Expert settings**: needed only when a preset does not find the 
 | `hp_name` | Optional label inside the primary heat pump box (default: localized "Heat pump"). |
 | `exhaust_hp_name` | Optional label inside the exhaust air heat pump box when `exhaust_hp_*` entities are configured (default: localized "Exhaust HP"). |
 | `indoor_unit` | `true` or a custom label to draw a subtle enclosure around the indoor hydraulic components (diverter valve, supply heater, DHW tank and parallel buffer). |
-| `tank_label` | Optional heading rendered above a `storage: combined` tank cylinder (`false` / omitted by default so no heading is shown; set a custom string or `true` for the localized default label). |
-| `show_tank_label` | Set `true` to show the default localized heading above a `storage: combined` tank cylinder, or `false` to explicitly hide it (default: hidden). |
+| `tank_label` | Optional heading rendered above a `storage: combined` tank cylinder (set a custom string, `true` for the localized default label, or `false`/`""` to hide it; hidden by default when `indoor_unit` is set). |
+| `show_tank_label` | Set `true` to show the default localized heading above a `storage: combined` tank cylinder, or `false` to hide it (default: shown, or hidden when `indoor_unit` is set). |
 | `heater_position` | `inline` (default, inside the heat pump box) or `supply` (on the common supply pipe upstream of the 3-way diverter valve). Automatically switches to `supply` when `supply_heater_temp` is mapped or `indoor_unit` is enabled with `heater`. |
 | `power_sources` | `auto` (default): PV / battery / grid from the Energy dashboard unless `pv`, `battery` or `grid` are set. `manual`: only your own sensors. |
 | `power_threshold` | Counts as running above this electrical power in W (default 100; a preset can set its own, EHS Sentinel 300 W for its standby draw). |

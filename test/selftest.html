@@ -12786,6 +12786,20 @@
     const edComplex = C._formSchema({ storage: 'combined' }, null, { storage: { storage: 'combined' }, manifoldsComplex: true });
     check(!flatFields(edComplex.schema).some((f) => f.name === 'manifolds'),
       'editor hides visual manifolds field when complex YAML valve objects are present so they are preserved');
+
+    // layout: wide keeps the schematic top-aligned and sticky when details open, and multi-dot tile values wrap cleanly between dots
+    const wideStates = { ...toStates(ehpDemo.states('heat')), 'sensor.wide_run_test': { entity_id: 'sensor.wide_run_test', state: 'Run 9 min · 0.11 → 0.76 kWh · COP 6.9', attributes: {} } };
+    const cWide = mount({ ...ehpDemo.config, layout: 'wide', stats: [{ entity: 'sensor.wide_run_test', name: 'Last heating run' }] }, hassOf(wideStates));
+    cWide.style.width = '900px'; await wait(30);
+    const wideBody = cWide.shadowRoot.querySelector('.body');
+    const wideStage = cWide.shadowRoot.querySelector('.stage');
+    check(getComputedStyle(wideBody).alignItems === 'start' && getComputedStyle(wideStage).position === 'sticky',
+      'layout: wide keeps schematic top-aligned and sticky so expanding details never pushes it down');
+    const wideStat = [...cWide.shadowRoot.querySelectorAll('#stats .stat')].find((el) => el.dataset.entity === 'sensor.wide_run_test');
+    const wideParts = [...(wideStat?.querySelectorAll('.sv-main, .sv-sfx') || [])].map((el) => el.textContent);
+    check(wideParts.length === 3 && wideParts[2] === 'COP 6.9' && wideStat.scrollWidth <= wideStat.clientWidth + 1,
+      `multi-dot tile values split at every dot and stay within the tile (${wideParts.join(' | ')})`);
+    cWide.remove();
   }
 
   log.push(`${checks} checks, ${fails.length} failed`);

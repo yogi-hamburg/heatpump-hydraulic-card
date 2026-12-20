@@ -1,9 +1,10 @@
 {
   "preset": "lambda",
   "reviewed": {
-    "date": "2026-11-17",
-    "version": "V3.7.2",
-    "note": "V3.7.2 checked: Lambda Cockpit only (several heating circuits, compressor starts today as a cockpit tile, unit conversion), climate entities on the native_* temperature interface. compressor_start_cycling_daily is already mapped as starts_today; nothing changed for the preset."
+    "date": "2026-12-08",
+    "at": "2026-12-08T10:37:23Z",
+    "version": "V3.7.6",
+    "note": "Release V3.7.6 only; no commit to the watched files (#589)."
   },
   "unmapped": {
     "hc_pump": "The heating-circuit registers of the Lambda Modbus interface (5000 + 100n) have no pump state."
@@ -23,7 +24,9 @@
         "custom_components/lambda_heat_pumps/lambda_modbus/enums.py",
         "custom_components/lambda_heat_pumps/sensor.py",
         "custom_components/lambda_heat_pumps/climate.py",
-        "custom_components/lambda_heat_pumps/translations/en.json"
+        "custom_components/lambda_heat_pumps/translations/en.json",
+        "custom_components/lambda_heat_pumps/number.py",
+        "custom_components/lambda_heat_pumps/entity.py"
       ]
     }
   ]

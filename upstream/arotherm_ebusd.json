@@ -1,0 +1,31 @@
+{
+  "preset": "arotherm_ebusd",
+  "reviewed": {
+    "date": "2026-12-06",
+    "version": "v1.4.1",
+    "note": "Built from arotherm-genia-ebusd main at 214bb3e (after v1.4.1): translation keys from sensor_descriptions.py, binary_sensor.py, number.py, select.py, water_heater.py and calendar.py, states from const.py (HMU_STATUS_CODES, SYSTEM_OPERATING_STATES, SG_READY_STATUS_OPTIONS); checked against the entity list of the installation in #547."
+  },
+  "unmapped": {
+    "buffer_top": "The VR 70 sensors S1 to S6 sit where the installer wired them; which one is the buffer or the tank bottom depends on the hydraulic scheme.",
+    "dhw_bottom": "See buffer_top: a VR 70 sensor whose position depends on the installation.",
+    "hc_return": "The controller reports no measured return temperature per circuit.",
+    "heat_total": "The integration counts heat per use only (energy_thermal_hc, energy_thermal_hwc); heat_total and the heat tile read one entity, so the two counters are the heat_heating and heat_dhw tiles instead.",
+    "env_energy": "Environmental yield exists per use (energy_env_yield_hc, energy_env_yield_hwc) and as the controller's yield total (bass3_yield_total, kWh); its relation to the electricity counter of both units is not documented, so it is not mapped."
+  },
+  "sources": [
+    {
+      "repo": "R91g/arotherm-genia-ebusd",
+      "branch": "main",
+      "paths": [
+        "custom_components/arotherm_genia_ebusd/sensor_descriptions.py",
+        "custom_components/arotherm_genia_ebusd/binary_sensor.py",
+        "custom_components/arotherm_genia_ebusd/number.py",
+        "custom_components/arotherm_genia_ebusd/select.py",
+        "custom_components/arotherm_genia_ebusd/water_heater.py",
+        "custom_components/arotherm_genia_ebusd/calendar.py",
+        "custom_components/arotherm_genia_ebusd/const.py",
+        "custom_components/arotherm_genia_ebusd/translations/en.json"
+      ]
+    }
+  ]
+}

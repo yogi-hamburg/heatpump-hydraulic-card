@@ -1,0 +1,1 @@
+- Phone view, part 5 (#694): below a card of about 450 px the timeline legend stays on one line; entries that do not fit stand behind a "+N" button that shows the whole legend. No entry is shortened, and wider cards show the whole legend as before.

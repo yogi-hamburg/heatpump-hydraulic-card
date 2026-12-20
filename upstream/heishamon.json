@@ -1,9 +1,10 @@
 {
   "preset": "heishamon",
   "reviewed": {
-    "date": "2026-11-22",
-    "version": "2.15.0",
-    "note": "2.14.0 to 2.15.0 checked (#471): readbacks TOP144 to TOP169 and commands SET49 to SET55 added, existing keys unchanged. The watched definitions.py became the definitions package in 2.14 (paths updated). Bivalent boiler contact (TOP164) not mapped: it is enabled in every installation and would draw a boiler where there is none; SG Ready control (TOP149) is the enable setting, not the SG Ready state."
+    "date": "2026-12-08",
+    "at": "2026-12-08T10:37:24Z",
+    "version": "2.15.1",
+    "note": "2.15.1: desired state kept across MQTT retries, numeric zero in MQTT statistics no longer unknown; entity ids and states unchanged (#588). Still not mapped (#471): the bivalent boiler contact TOP164 (enabled everywhere, would draw a boiler where there is none) and SG Ready TOP149 (the enable setting, not the state)."
   },
   "unmapped": {
     "hc_return": "HeishaMon reports per zone the water temperature and its target, no return."

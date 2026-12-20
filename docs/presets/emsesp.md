@@ -2,6 +2,8 @@
 
 Preset `emsesp`. Back to the [README](../../README.md#supported-heat-pumps).
 
+**Status: confirmed.** On a Buderus Logatherm WLW186i (#220).
+
 Confirmed on a real Buderus Logatherm WLW186i-5 TP70 installation with an EMS-ESP BBQKees gateway (#220). Other EMS/EMS+ heat-pump models remain welcome test coverage.
 
 ## Setup
@@ -21,6 +23,7 @@ What you get:
 - flow rate PC0 (`pc0flow` / `boiler_flow_pc0`)
 - air inlet (TL2), or brine inlet and outlet for ground source heat pumps (`source_type: brine`)
 - auxiliary heater status as the backup heater: the sensor reports what the heater does (heating, hot water, defrost …, in the EMS-ESP language), and every state but off lights it, also when it covers a defrost (#224)
+- condensate tray heater EA0 (`hpea0`, long name `condensate_reservoir_heating_ea0`) as `tray_heater`, drawn as a line along the bottom edge of the heat pump block that glows while the heater is on, and the drain pan temperature TA4 (`hpta4`, long name `drain_pan_temp_ta4`) as `tray_temp` in the details. Ids from `boiler.cpp` and `locale_translations.h` (EMS-ESP dev); `binary_sensor.boiler_hpea0` and `sensor.boiler_hpta4` confirmed by two Buderus/Bosch owners (discussion #423)
 - outdoor temperature
 - DHW temperature, target and circulation
 - circuit 1 flow: the mixer module flow, or with TC1 the boiler's current flow temperature (T0, flow to the heating side)
@@ -30,6 +33,8 @@ What you get:
 - details: compressor operating time (`uptimecontrol`, "total operating time heat") and starts, total energy consumed and supplied, compressor speed, refrigerant temperatures (PL1 or evaporator inlet TR4, PH1, TR3, TR5, TR6), expansion valve (VR1)
 
 **Compressor:** with long names the compressor speed comes before `binary_sensor.boiler_hp_compressor`, which read off while the compressor ran on a WLW166i with EMS-ESP 3.9.0-dev (#287).
+
+**Heat total:** a heat total that reads less than one of its parts is not mapped: on a Nefit EnviLine "total energy supplied" reads the heater rod's energy (#349). The COP per month in the details then adds up the split counters of heating, hot water and cooling (`total_energy_supplied_heating`, `dhw_total_energy_warm_supplied`, `total_energy_supplied_cooling`) and so has their whole history, without a helper. On an EnviLine (daily statistics of November 2026) the hot-water counter includes the heater rod's heat: on the Sundays of the weekly disinfection it rose by 12 to 19 kWh against 2 to 5 kWh of the compressor and 5 to 7 kWh of the rod. Only with the rod's heat in it does the compressor stay near its hot-water COP of 2 to 3 on the other days. Electricity (`total_energy_consumption`) includes the rod as well, so the monthly COP is that of the whole system.
 
 **Operating time:** the compressor hours and the hours tile come from `uptimecontrol` (long name `total_operating_time_heat`), the operating time of all modes. `uptimetotal` ("heatpump total uptime") also counts standby, and `uptimecomp` belongs to hot water (`dhw_uptimecomp`), so neither is used (#333).
 
@@ -43,6 +48,8 @@ What you get:
 
 **Writable values with short names:** EMS-ESP publishes values that can be changed as `number` and `switch` entities, so the preset also looks for the hot-water target `number.boiler_dhw_seltemp` (older `wwseltemp`), the room target `number.thermostat_hc1_seltemp`, circulation `switch.boiler_dhw_circ` (older `wwcirc`) and the mixer circuit pump `switch.mixer_hc1_pumpstatus`. The 3-way valve is also found as `dhw_3wayvalve` (older `ww3wayvalve`), the boiler heating pump of a direct circuit as `heatingpump`, and the "circulation pump fitted" switch as `dhw_circpump`. Taken from a Bosch Compress with mixer module and EMS-ESP MQTT discovery.
 
+**Heating limit:** `heating_limit` is the thermostat's summer switch-off temperature of the circuit, `number.thermostat_hc<n>_summertemp`, with long names `number.thermostat_hc<n>_summer_temperature` (EMS-ESP `src/devices/thermostat.cpp`, value `summertemp` of each heating circuit, long name `summer_temperature`). Above it the thermostat switches the circuit to summer mode, which is the heating limit the energy signature compares its own with (#427). Without that entity the reference line is left out.
+
 **Hot-water target:** the tank shows the setpoint the boiler currently works to, `sensor.boiler_dhw_settemp` (older `wwsettemp`). It follows the comfort mode: a Bosch Compress in Eco+ charges to 50 °C while the selected temperature `dhw_seltemp` reads 48 °C. The selected temperature (sensor, then number, long name `dhw_selected_temperature`) stays the fallback. The long-name counterpart of `settemp` is not mapped, because no installation with long names has confirmed its id yet.
 
 Without a heat output sensor, the heat output is estimated from flow rate × spread. With `hc_count: 2` (up to 6) the mixer and thermostat entities of the further circuits are added; `index: {hc: 2}` starts at circuit 2 instead.
@@ -50,5 +57,7 @@ Without a heat output sensor, the heat output is estimated from flow rate × spr
 ### PV, battery and grid
 
 Do not map whole-house PV production, battery power or grid import directly to `pv`, `battery` and `grid`: explicit entities are interpreted as the part of the heat pump's consumption supplied by that source. Leave those overrides empty with `power_sources: auto` to let the card split the mapped heat-pump power by the current Energy-dashboard supply mix. Use `power_sources: manual` only when the mapped source sensors already measure the heat pump's individual shares.
+
+**Outdoor-unit drawing:** the preset draws `bosch` and does not pick a drawing from the device. EMS-ESP gives the boiler device the model text of its product id, and one product id covers several casings: a Nefit EnviLine reports `ProductID:172` with the model "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i" and the manufacturer Buderus (EMS-ESP 3.8.6, #349). Owners of an EnviLine set `unit_style: nefit`, owners of a Logatherm WLW196i AR `unit_style: buderus_tall`.
 
 The preset draws the hydraulic components, not the casing of an indoor unit. An integrated small buffer is represented by its mapped buffer sensor and the buffer symbol; a vendor-specific indoor-unit enclosure is a separate drawing feature.

@@ -1,9 +1,10 @@
 {
   "preset": "bosch_buderus_heating",
   "reviewed": {
-    "date": "2026-11-22",
-    "version": "v0.9.2",
-    "note": "0.9.1 to 0.9.2 checked (#468): entity ids and unique ids stay; renamed names (zone controller room devices, circuit cooling paths, hybrid strategy, feed-in tariff) and the new hybrid strategy states are not used by the preset. The heat_source_type attribute of 0.9.2 is already read since #452. iCom gateways report no compressor status, heat pump type or refrigerant status, so the preset does not detect them (#467, open)."
+    "date": "2026-12-08",
+    "at": "2026-12-08T10:37:26Z",
+    "version": "v0.9.4",
+    "note": "v0.9.3 and v0.9.4: local plant view, heat generator models, counters and contracts; unique id scheme (gateway and local_only signal paths) unchanged in the sampled diff; the 350k-line diff was not read in full (#585). iCom gateways report no compressor status, heat pump type or refrigerant status (#467)."
   },
   "unmapped": {
     "hc_return": "The integration reports no return temperature per heating circuit; the heat pump return (TC0) is the card's return."
@@ -32,6 +33,7 @@
         "custom_components/bosch_buderus_heating/heat_generator_models.json",
         "custom_components/bosch_buderus_heating/heat_generator_sensor.py",
         "custom_components/bosch_buderus_heating/heat_generator.py",
+        "docs/schemas/heat-generator-sensor.v1.json",
         "custom_components/bosch_buderus_heating/observations.py",
         "custom_components/bosch_buderus_heating/strings.json",
         "custom_components/bosch_buderus_heating/translations/en.json",

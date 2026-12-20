@@ -1,6 +1,6 @@
 {
   "name": "heatpump-hydraulic-card",
-  "version": "0.20.0",
+  "version": "0.24.0-beta.1",
   "private": true,
   "description": "Development and browser-test tooling for Heat Pump Hydraulic Card",
   "type": "module",
@@ -10,8 +10,9 @@
     "upstream:watch": "node scripts/upstream-watch.mjs --dry-run",
     "upstream:ack": "node scripts/upstream-watch.mjs --ack",
     "upstream:check": "node scripts/upstream-watch.mjs --check",
-    "syntax": "node --check dist/heatpump-hydraulic-card.js && node --check demo/setups.js && node --check scripts/upstream-watch.mjs && node scripts/upstream-watch.mjs --check && node --check scripts/topology-snapshot.mjs && node --check scripts/i18n-check.mjs && node scripts/i18n-check.mjs && node --check scripts/coverage.mjs && node scripts/coverage.mjs --check",
+    "syntax": "node --check dist/heatpump-hydraulic-card.js && node --check scripts/build-release.mjs && node --check demo/setups.js && node --check scripts/upstream-watch.mjs && node scripts/upstream-watch.mjs --check && node --check scripts/topology-snapshot.mjs && node --check scripts/i18n-check.mjs && node scripts/i18n-check.mjs && node --check scripts/coverage.mjs && node scripts/coverage.mjs --check",
     "release:check": "node scripts/release-check.mjs",
+    "build:release": "node scripts/build-release.mjs",
     "i18n:check": "node scripts/i18n-check.mjs",
     "coverage": "node scripts/coverage.mjs",
     "changelog:compile": "node scripts/changelog.mjs && node scripts/coverage.mjs",
@@ -27,6 +28,7 @@
   },
   "packageManager": "npm@10.9.8",
   "devDependencies": {
-    "@playwright/test": "1.65.1"
+    "@playwright/test": "1.66.0",
+    "esbuild": "0.28.2"
   }
 }

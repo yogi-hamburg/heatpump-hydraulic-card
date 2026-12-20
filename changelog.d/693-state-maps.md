@@ -1,0 +1,1 @@
+- State maps in the editor (#693): under Expert settings each map (`mode_map`, `dhw_mode_map`, `buffer_mode_map`, `hc_mode_map`) lists the states its entity reports, with one choice each. The title shows the state now and what the card makes of it. Only states that differ from the preset are written, and a map written the wrong way round is named.

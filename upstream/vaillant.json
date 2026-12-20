@@ -1,9 +1,9 @@
 {
   "preset": "vaillant",
   "reviewed": {
-    "date": "2026-10-26",
-    "version": null,
-    "note": "Baseline: changes before this date were not tracked."
+    "date": "2026-12-13",
+    "at": "2026-12-13T08:40:56Z",
+    "version": "v0.9.24"
   },
   "unmapped": {
     "heat": "The myPyllant API reports generated heat only as energy counters, no live heat output.",

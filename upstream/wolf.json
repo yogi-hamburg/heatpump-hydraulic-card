@@ -1,9 +1,10 @@
 {
   "preset": "wolf",
   "reviewed": {
-    "date": "2026-11-22",
-    "version": "0.0.53",
-    "note": "wolf_smartset v0.8.1 checked (#475): new binary sensor fault (device class problem, read every 10 minutes) now mapped as the error entity of the wolf_smartset branch; the fault code sensor and the write-result event are not used. wolf-comm 0.0.53 and core unchanged for the preset."
+    "date": "2026-12-08",
+    "at": "2026-12-08T10:37:19Z",
+    "version": "0.0.54",
+    "note": "Releases wolf-comm 0.0.54 and wolf-smartset v0.8.4 only; no commit to the watched files (#597). Findings of 2026-11-22 (#475) stand: the binary sensor fault is the error entity of the wolf_smartset branch, the fault code sensor is not used."
   },
   "unmapped": {
     "hc_return": "Both integrations report one return temperature, at the heat pump; no circuit has its own."

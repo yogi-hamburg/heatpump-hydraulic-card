@@ -1,9 +1,10 @@
 {
   "preset": "ehs_sentinel",
   "reviewed": {
-    "date": "2026-11-17",
-    "version": "v2.2.2",
-    "note": "Built from the NASA repository and the entity naming (sensor.py, message_processor._normalize_name, coordinator.device_info) of v2.2.2, checked against the installation and cross-match of #403."
+    "date": "2026-12-08",
+    "at": "2026-12-08T10:37:25Z",
+    "version": "v2.2.6",
+    "note": "v2.2.6: an invalid ffff answer of NASA_OUTDOOR_COMP1_ORDER_HZ is ignored; entity ids unchanged (#586)."
   },
   "unmapped": {
     "hc_flow": "The NASA bus reports the water outlet of the indoor unit; a zone outlet (0x42D8) exists only with a mixing kit and is not mapped.",

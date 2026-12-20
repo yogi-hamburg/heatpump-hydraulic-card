@@ -1,6 +1,6 @@
 # Translating the card
 
-The card ships with English, German, Polish, Slovak, Czech and Dutch. More languages are welcome, and a translation does not have to be complete: every text that is missing falls back to English, so a first pull request can cover the most visible texts and others can complete it later.
+The card ships with English, German, Dutch, Polish, Slovak, Czech, Lithuanian, Turkish, Slovenian, Hungarian and Japanese. More languages are welcome, and a translation does not have to be complete: every text that is missing falls back to English, so a first pull request can cover the most visible texts and others can complete it later.
 
 There are two different things people call "translating":
 
@@ -48,7 +48,7 @@ Translate the texts of the card into the YAML format of [TEXTS.md](TEXTS.md) (th
 
 ## Tips
 
-- **Short texts.** The labels sit in a drawing and in narrow tiles. Keep them about as long as the English ones; German is the longest language today and fits. If a text does not fit, use a common abbreviation.
+- **Short texts.** The labels sit in a drawing and in narrow tiles. Keep them about as long as the English ones. The browser tests check that every text of every language fits; if one does not, use a common abbreviation.
 - **Heat pump terms.** Use the words your installer and your heat pump's own app use (flow and return temperature, buffer, DHW, defrost). Consistency matters more than literal accuracy.
 - **Plain text only.** Values are shown as text and escaped; no markup.
 - **Leave it out when unsure.** A missing text shows the English one, which is better than a wrong one.

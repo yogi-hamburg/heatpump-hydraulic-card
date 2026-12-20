@@ -1,0 +1,1 @@
+- Phone view (#694): a card without a narrow option shows the phone focus below about 500 px, and no value of the schematic stands below 10 px: it is left out, and a line under the schematic counts what is left out and lists it on a tap (#360). Titles, the room overview and a dew-point warning stay. `narrow: all` keeps all values, `narrow_focus: false` the choice by room of 0.23.

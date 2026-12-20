@@ -1,9 +1,10 @@
 {
   "preset": "samsung",
   "reviewed": {
-    "date": "2026-11-17",
+    "date": "2026-12-08",
+    "at": "2026-12-08T10:37:21Z",
     "version": "2026.10.0",
-    "note": "Only the README changed (FSV info reads, read backlog, COP accuracy note). Nothing for the preset."
+    "note": "README only (ESP32 board requirement) (#592)."
   },
   "unmapped": {
     "hc_return": "The NASA bus reports the return of the heat pump (0x4236), not one per circuit.",

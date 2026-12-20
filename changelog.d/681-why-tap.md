@@ -1,0 +1,1 @@
+- A tap on a still pipe of the heat pump circuit (#681) opens "Why is something missing?" with the reason of that pipe marked: why the water of the circuit stands, or, while it moves, that it goes to the heating or the hot-water tank now and what the valve reports.

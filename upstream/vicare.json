@@ -1,9 +1,9 @@
 {
   "preset": "vicare",
   "reviewed": {
-    "date": "2026-11-17",
-    "version": null,
-    "note": "HA dev to c44bb0c checked: heat production sensors (heat_production_current, heat_production_heating_today, heat_production_dhw_today, core #192458) now mapped as heat and the heat tiles for today; renamed PyViCare program temperature getters (internal), battery states and Vitoset water softener sensors. No key the preset uses changed."
+    "date": "2026-12-13",
+    "at": "2026-12-13T08:40:56Z",
+    "version": null
   },
   "unmapped": {
     "hc_return": "ViCare has no return temperature per heating circuit; return_temperature belongs to the heat generator.",
@@ -20,7 +20,8 @@
         "homeassistant/components/vicare/const.py",
         "homeassistant/components/vicare/strings.json",
         "homeassistant/components/vicare/climate.py",
-        "homeassistant/components/vicare/water_heater.py"
+        "homeassistant/components/vicare/water_heater.py",
+        "homeassistant/components/vicare/select.py"
       ]
     }
   ]

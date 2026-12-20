@@ -1,0 +1,1 @@
+- The release asset is minified, with its source map beside it (#695): about 32 % less to download with gzip (241 KB instead of 352 KB), the same card. The readable file stays in the repository's `dist/`.

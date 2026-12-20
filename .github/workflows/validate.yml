@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -38,17 +38,23 @@ jobs:
       - run: npm run syntax
       - run: npm run release:check
 
+  # The readable card in both browsers, and the minified release asset (#695) once more in Chromium: the self-test and the topology
+  # test then load build/heatpump-hydraulic-card.js instead of dist/ (HFC_ASSET in test/selftest.spec.mjs).
   browser:
-    name: Browser / ${{ matrix.browser }}
+    name: Browser / ${{ matrix.browser }}${{ matrix.asset == 'release' && ' / release asset' || '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox]
+        asset: [source]
+        include:
+          - browser: chromium
+            asset: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -70,13 +76,18 @@ jobs:
             echo "Attempt $attempt failed" >&2
           done
           exit 1
+      - name: Build the release asset
+        if: matrix.asset == 'release'
+        run: npm run build:release | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run self-test in ${{ matrix.browser }}
+        env:
+          HFC_ASSET: ${{ matrix.asset == 'release' && 'build/heatpump-hydraulic-card.js' || '' }}
         run: npm run test:${{ matrix.browser }}
       - name: Upload failure diagnostics
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-${{ matrix.browser }}
+          name: playwright-${{ matrix.browser }}-${{ matrix.asset }}
           path: |
             test-results/
             playwright-report/
@@ -103,7 +114,7 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.changed.outputs.changed == 'true'
         with:
           node-version: 22
@@ -139,6 +150,7 @@ jobs:
 
   # HACS reads the download counter of the release asset named in hacs.json (`filename`) and downloads the card from it.
   # A release without that asset shows no download count on the HACS page, so every release tag attaches the file.
+  # The asset is the minified card with its source map (#695); HACS downloads every asset of the release into the card's folder.
   release-asset:
     name: Release asset
     if: github.ref_type == 'tag'
@@ -149,15 +161,22 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Attach the card file to the release
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the release asset
+        run: npm run build:release | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Attach the card file and its source map to the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          file="dist/$(jq -r .filename hacs.json)"
+          file="build/$(jq -r .filename hacs.json)"
           # gh release create pushes the tag first; wait until the release itself exists.
           for attempt in $(seq 1 12); do
             gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 && break
             sleep 10
           done
-          gh release upload "$GITHUB_REF_NAME" "$file" --clobber
+          gh release upload "$GITHUB_REF_NAME" "$file" "$file.map" --clobber

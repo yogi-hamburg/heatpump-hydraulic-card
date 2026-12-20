@@ -5,6 +5,21 @@ function schematicMatrix(el, svg) {
   return svg.getScreenCTM().inverse().multiply(el.getScreenCTM());
 }
 
+// Sample points every 4 units along a pipe, in the pipe's own coordinates. They depend only on its path, and the topology test
+// draws the same pipes thousands of times, so each path asks the browser once: getPointAtLength was about a third of that run.
+const PIPE_SAMPLES = new Map();
+function pipeSamples(pipe) {
+  const key = pipe.getAttribute('d');
+  let points = PIPE_SAMPLES.get(key);
+  if (!points) {
+    const len = pipe.getTotalLength();
+    points = [];
+    for (let at = 0; at <= len; at += 4) points.push(pipe.getPointAtLength(at));
+    PIPE_SAMPLES.set(key, points);
+  }
+  return points;
+}
+
 // Text gets its height from the font size: from cap height above to descender depth below the baseline of every character.
 // getBBox uses the line metrics of whatever font the browser picked, and Firefox on Linux reports a line about a third taller
 // than Chromium, so stacked labels 22 units apart (power over COP) touched there only. The width stays measured.
@@ -70,14 +85,15 @@ function drawingCollisions(svg) {
   // Labels painted inside an appliance belong to it. All other labels need to
   // clear its body, even when their anchor still falls outside the appliance. The flow label next to a boiler (.no-pre) ends in
   // front of the boiler box and may reach over the edge of the heat pump on a narrow card, where its halo keeps it readable.
+  // The parallel boiler (#493) carries its title and values inside its own box.
   const bodies = [
     ['#hp-box', '.unit-title, .unit-status, .unit-val, .no-pre'],
     ['rect.exhaust-hp-box', '.unit-title, .exhaust-hp-val'],
     ['rect.manifold-box', '.mf-title, .mf-temp, .mf-sub'],
-    ['rect.tank', '.tank-temp, .tank-sub, .on-tank, .series-title, #cs-tank ~ #t-dhw-mode'],
-    ['rect.boiler-box', '.boiler-value'],
+    ['rect.tank', '.tank-temp, .tank-sub, .rod-val:not(.outside), .on-tank, .series-title, #cs-tank ~ #t-dhw-mode'],
+    ['rect.boiler-box', '.boiler-value, .boiler.parallel text'],
     ['rect.fws', '#t-dhw-top'],
-    ['rect.radiator, rect.column-rib, circle.pump', null],
+    ['rect.radiator, rect.column-rib, circle.pump, rect.sep-box', null],
   ];
   for (const [selector, inside] of bodies) for (const el of svg.querySelectorAll(selector)) {
     if (!visible(el)) continue;
@@ -96,15 +112,29 @@ function drawingCollisions(svg) {
     if (!visible(pipe)) continue;
     const m = schematicMatrix(pipe, svg);
     const r = parseFloat(getComputedStyle(pipe).strokeWidth) / 2 || 2;
-    let len = 0; try { len = pipe.getTotalLength(); } catch (err) { continue; }
+    let samples; try { samples = pipeSamples(pipe); } catch (err) { continue; }
     const hitBy = new Set();
-    for (let at = 0; at <= len; at += 4) {
-      const { x, y } = pipe.getPointAtLength(at).matrixTransform(m);
+    for (const point of samples) {
+      const { x, y } = point.matrixTransform(m);
       if (covered(x, y)) continue;
       const dot = { l: x - r, r: x + r, t: y - r, b: y + r };
       for (const label of labels) if (!hitBy.has(label) && boxesOverlap(label.b, dot)) hitBy.add(label);
     }
     for (const label of hitBy) hits.push(`${name(label.el)} lies on pipe ${name(pipe)}`);
+  }
+  // The condensate tray heater (#423) is a line on the bottom edge of the heat pump box: labels keep the label gap from its stroke.
+  for (const line of svg.querySelectorAll('#heater-tray .heater-el')) {
+    if (!visible(line)) continue;
+    const m = schematicMatrix(line, svg);
+    const r = parseFloat(getComputedStyle(line).strokeWidth) / 2 || 2;
+    let len = 0; try { len = line.getTotalLength(); } catch (err) { continue; }
+    const near = new Set();
+    for (let at = 0; at <= len + 4; at += 4) {
+      const { x, y } = line.getPointAtLength(Math.min(at, len)).matrixTransform(m);
+      const dot = { l: x - r, r: x + r, t: y - r, b: y + r };
+      for (const label of labels) if (labelsTooClose(label.b, dot)) near.add(label);
+    }
+    for (const label of near) hits.push(`${name(label.el)} is closer than ${LABEL_GAP} units to the tray heater`);
   }
   const flanges = [...svg.querySelectorAll('.heater-flange')].filter(visible).map((el) => ({ el, b: rootBox(el, svg) }));
   for (const [n, rod] of flanges.entries()) {

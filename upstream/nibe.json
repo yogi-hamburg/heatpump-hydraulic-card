@@ -1,9 +1,9 @@
 {
   "preset": "nibe",
   "reviewed": {
-    "date": "2026-11-22",
-    "version": "2.26.0",
-    "note": "core 0f1a350 checked (#473): LOG.SET download added to the manifest only; nibe 2.26.0 already reviewed."
+    "date": "2026-12-13",
+    "at": "2026-12-13T08:40:58Z",
+    "version": "2.27.0"
   },
   "unmapped": {
     "power": "The F series reports no electrical power of the compressor; only the electric addition has a power coil (mapped as heater).",
@@ -30,9 +30,8 @@
       "releases": true,
       "paths": [
         "nibe/data/f370_f372_f470.json",
-        "nibe/data/f730.json",
-        "nibe/data/f750.json",
-        "nibe/data/f1145_f1245.json",
+        "nibe/data/f730_f750.json",
+        "nibe/data/f1145_f1245_f1345_f1355.json",
         "nibe/data/f1155_f1255.json"
       ]
     }

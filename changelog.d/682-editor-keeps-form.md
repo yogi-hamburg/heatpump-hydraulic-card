@@ -1,0 +1,1 @@
+- The editor keeps the form a card uses (#682, #693). In 0.24.0-beta.1 it wrote the options `timeline` and `building` as blocks whenever it saved, and 0.23.1 rejects `timeline` as a block, so a card saved in the beta showed an error after going back to 0.23.1. Now the editor writes a block only where the card already has it; flat keys stay flat.

@@ -1,8 +1,10 @@
 {
   "preset": "open3e",
   "reviewed": {
-    "date": "2026-11-01",
-    "version": "v1.0.19"
+    "date": "2026-12-08",
+    "at": "2026-12-08T10:37:22Z",
+    "version": "v1.0.20",
+    "note": "v1.0.20: Vitodens gas boiler entities (climate, hygiene program, burner, schedules) and schedule modes; nothing the heat pump preset maps changes (#591)."
   },
   "unmapped": {
     "hc_return": "Open3E reads one return temperature, of the heat pump; the circuits report flow temperatures only."

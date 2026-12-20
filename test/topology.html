@@ -58,6 +58,15 @@
   const sweepLang = params.get('lang') || 'en';
   const sweepWidth = Number(params.get('width')) || 900;
   if (sweep && !HFC_LANGUAGES[sweepLang]) throw new Error(`unknown language ${sweepLang}`);
+  // ?part=installations draws sections 1 to 3 (demos and generated combinations: the snapshot and their long-text pass),
+  // ?part=zones sections 4 and 5 (zone matrices and field cases, collision checks only), ?part=languages section 6 (the card's own
+  // words in every language). The browser test runs the parts as separate tests side by side, each with its own time limit;
+  // without the parameter (update, dump, only, sweep) everything runs.
+  const part = params.get('part');
+  if (part && !['installations', 'zones', 'languages'].includes(part)) throw new Error(`unknown part ${part}`);
+  const installationsPart = !part || part === 'installations';
+  const zonesPart = !part || part === 'zones';
+  const languagesPart = !part || part === 'languages';
   const LONG = sweep ? `${sweepLang} ${sweepWidth} px` : 'long texts';
   const fails = []; let checks = 0;
   const check = (ok, label) => { checks++; if (!ok) fails.push(label); };
@@ -87,10 +96,10 @@
       : m.type === 'energy/get_prefs' && energy ? Promise.resolve(energy) : Promise.reject(new Error('n/a'))),
     callService: () => Promise.resolve(),
   });
-  const mount = (config, hass, narrow = false) => {
+  const mount = (config, hass, narrow = false, width = 0) => {
     C._energyPrefs = null;
     stage.className = narrow && !sweep ? 'narrow' : '';
-    stage.style.width = sweep ? `${sweepWidth}px` : '';
+    stage.style.width = sweep ? `${sweepWidth}px` : width ? `${width}px` : '';
     const card = document.createElement('heatpump-flow-card');
     card.setConfig(config);
     stage.appendChild(card);
@@ -106,6 +115,19 @@
   // the text not at all. The room line of a circuit drops its target where it does not fit; the target is its own text, the
   // room value a tspan and still recorded.
   const measuredX = (el) => /^t-hc-(mode|room)\d*$/.test(el.id);
+  // A label with a priority stands where its measured text has room (_roomLabels): its place and whether it stands are not recorded.
+  const measuredPlace = (el, a) => el.dataset.prio === 'room' && (/^data-(prio|rank|places)$/.test(a.name)
+    || (el.dataset.places && (a.name === 'x' || a.name === 'text-anchor'))
+    || (a.name === 'class' && !a.value.split(/\s+/).some((c) => c && c !== 'room' && c !== 'outside')));
+  // So does, on a narrow schematic, whether the group of such a label alone can be reached by the keyboard.
+  const measuredGroup = (el, a, narrow) => narrow && /^(role|tabindex|aria-label)$/.test(a.name) && el.children.length > 0
+    && [...el.children].every((c) => c.dataset.prio === 'room');
+  const measuredClass = (el, value) => (el.dataset.prio === 'room' ? value.split(/\s+/).filter((c) => c && c !== 'room' && c !== 'outside').join(' ') : value);
+  // How a label with a width budget is fitted (_fitText) depends on measured widths too: its type size is not recorded, and a label
+  // that moved to its second place (data-wide) is recorded at its own. The hints are no drawing; checkFits checks the fit itself.
+  const ownPlace = (el, a) => { const home = el._fit?.home; return !home ? a.value : a.name === 'x' ? home.x : a.name === 'text-anchor' ? home.anchor : a.value; };
+  const measuredFit = (el, a) => /^data-(wrap|rows|wide|keep)$/.test(a.name)
+    || (a.name === 'style' && el.hasAttribute('data-fit') && /^\s*(font-size:[^;]*;?)?\s*$/.test(a.value));
   const measuredText = (el, root) => {
     if (/^t-hc-room\d*$/.test(el.id)) return true;
     const m = /^t-hc(\d*)$/.exec(el.id); return !!m && !!root.getElementById(`t-hc-now${m[1]}`);
@@ -119,15 +141,17 @@
     const svg = root.getElementById('svg');
     if (!svg) return { geo: ['(no schematic)'], state: [`failed ${!!card._failed}`] };
     const geo = []; const state = [];
+    const narrow = parseFloat(getComputedStyle(svg).getPropertyValue('--k')) >= 1.4;
     for (const el of [svg, ...svg.querySelectorAll('*')]) {
       const name = `${el.tagName}${el.id ? `#${el.id}` : ''}`;
       const g = []; const s = [];
       for (const a of [...el.attributes].sort((p, q) => (p.name < q.name ? -1 : 1))) {
-        if (a.name === 'id') continue;
-        if (GEO.has(a.name)) g.push(`${a.name}=${a.name === 'x' && measuredX(el) ? '*' : a.value}`);
-        else if (a.name === 'style') { if (style(a.value)) s.push(`style=${style(a.value)}`); } else s.push(`${a.name}=${a.value}`);
+        if (a.name === 'id' || measuredPlace(el, a) || measuredFit(el, a) || measuredGroup(el, a, narrow)) continue;
+        if (GEO.has(a.name)) g.push(`${a.name}=${a.name === 'x' && measuredX(el) ? '*' : ownPlace(el, a)}`);
+        else if (a.name === 'style') { if (style(a.value)) s.push(`style=${style(a.value)}`); } else s.push(`${a.name}=${a.name === 'class' ? measuredClass(el, a.value) : a.value}`);
       }
-      const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
+      // A shortened name is recorded in full: how much of it fits depends on the browser's fonts.
+      const own = el._fit?.full && el.textContent === el._fit.shown ? el._fit.full : [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
       if (own.trim() && !measuredText(el, root)) s.push(`"${own}"`);
       geo.push(`${name} ${g.join(' ')}`);
       state.push(`${name} ${s.join(' ')}`);
@@ -158,8 +182,9 @@
   const base = window.HFC_TOPOLOGY_SNAPSHOT;
   // Known layout conflicts: found by the zone matrices and not solved yet by a coordinate or the layout step (#395, data-alt). A
   // matching collision is not counted; an entry that no longer matches anything in a full run fails, so the fix that solves it also
-  // removes it here. Never add an entry to make a new change pass. Empty since the layout step moved the circuit title and the flow
-  // temperature at the mixer.
+  // removes it here. A ?part run checks only the entries of its part: `zones` by default, `part: 'installations'` for a conflict
+  // in sections 1 to 3. Never add an entry to make a new change pass. Empty since the layout step moved the circuit title and the
+  // flow temperature at the mixer.
   const KNOWN = [];
   const knownSeen = new Set();
   const known = (name, hit) => {
@@ -174,15 +199,19 @@
     const hits = drawingCollisions(svg).filter((hit) => !known(name, hit));
     check(!hits.length, `${name}: ${hits.join(', ')}`);
   };
-  // In English with the usual values every label fits its width budget: a shortened text or a dropped prefix there means the
-  // budget is too tight and would hide information from most users.
-  const checkFits = (card, name) => {
+  // With the usual values every label fits its width budget, in English (sections 1 and 4) and in every other language (section 6):
+  // a shortened text or a dropped prefix there means the budget is too tight and would hide information from most users.
+  // In a translation the two temperatures beside the source pipe may show the value alone: between the pipe and the drawing's edge there is
+  // no second line (the ground line runs there), and "Výstup nemrznoucí směsi" would need type nobody can read. The value is never cut.
+  const checkFits = (card, name, translated = false) => {
     const svg = card.shadowRoot.getElementById('svg'); if (!svg) return;
     // A label marked data-fit-pre="optional" stands where even English leaves its prefix out by design.
+    // The room overview has 80 units for a name; there a circuit without a name keeps its number ("Obieg g… 1"), and its full title
+    // stands at the circuit itself.
     const cut = [...svg.querySelectorAll('text[data-fit]')]
-      .filter((el) => el.textContent.endsWith('…') || (el.querySelector('.fit-off') && el.dataset.fitPre !== 'optional'))
-      .map((el) => el.id || el.getAttribute('class'));
-    check(!cut.length, `${name}: English labels fit their width (${cut.join(', ')})`);
+      .filter((el) => (el.textContent.includes('…') && !el.matches('.house-row-name')) || (el.querySelector('.fit-off') && el.dataset.fitPre !== 'optional' && !(translated && /^t-src-(in|out)$/.test(el.id))))
+      .map((el) => `${el.id || el.getAttribute('class')} "${el.textContent}"`);
+    check(!cut.length, `${name}: the labels fit their width (${cut.join(', ')})`);
   };
   /* ---------- long texts and wide values (pseudo-localisation, used by sections 3 and 4) ---------- */
   // For each text the longest translation of all built-in languages, so a new language is included without a change here.
@@ -222,6 +251,11 @@
     const count = config.hc_count || 1;
     out.hc_name = 'Fußbodenheizung Erdgeschoss';
     for (let n = 2; n <= count; n++) out[`hc${n}_name`] = `Heizkörper Obergeschoss ${n}`;
+    // Long pump names (#493) under every pump that is drawn, with the charging pump on the hot-water flow.
+    out.dhw_pump = true;
+    for (const key of HFC_PUMP_NAMES) out[key] = 'Wilo Yonos PARA RS 25/7.5 RKC';
+    // Long names for further rooms (#392).
+    if (Array.isArray(config.rooms)) out.rooms = config.rooms.map((r, x) => ({ ...r, name: `Schlafzimmer Dachgeschoss Nord ${x + 1}` }));
     return out;
   };
   // Waits until the schematic stops changing (cheaper than `settled`, for cases that are only checked, not recorded).
@@ -255,7 +289,7 @@
   };
 
   /* ---------- 1. demo installations ---------- */
-  if (!sweep) for (const [i, s] of setups.entries()) {
+  if (!sweep && installationsPart) for (const [i, s] of setups.entries()) {
     for (const layout of [...HFC_LAYOUTS, 'narrow']) {
       const narrow = layout === 'narrow';
       const config = narrow ? s.config : { ...s.config, layout };
@@ -292,6 +326,27 @@
   // Sensorless parallel buffers (#266), appended so every older generated case keeps its index, source type and layout.
   for (const dhw of DHW) for (const primary of [false, true]) for (let hcs = 1; hcs <= 6; hcs++) combos.push({ storage: 'parallel-empty', dhw, primary, hcs });
 
+  // Condenser in the combined storage with exhaust air as the source (#253), appended as well.
+  for (let hcs = 1; hcs <= 6; hcs++) combos.push({ storage: 'condenser', dhw: 'tit', primary: false, hcs });
+  // Hybrid with an air heat pump (#493, fixed slots): the boiler in parallel below the heat pump, a hydraulic separator alone and
+  // the boiler in parallel through the separator, appended as well.
+  for (const hybrid of ['parallel', 'separator', 'separator-boiler']) for (const dhw of ['none', 'tank']) for (const primary of [false, true])
+    for (const hcs of [1, 3]) combos.push({ storage: 'direct', dhw, primary, hcs, boiler: hybrid !== 'separator', hybrid });
+  // The parallel boiler on the other storage strategies (the separator is only allowed without a store).
+  for (const storage of ['parallel', 'series', 'combined']) for (const primary of [false, true])
+    combos.push({ storage, dhw: 'tank', primary, hcs: 2, boiler: true, hybrid: 'parallel' });
+
+  // Further rooms below the circuits (#392), appended as well: one circuit with one to five rooms, two circuits with four, with and
+  // without humidity, so the house fills up to its six rows.
+  for (let rooms = 1; rooms <= 5; rooms++) combos.push({ storage: 'parallel', dhw: 'tank', primary: false, hcs: 1, rooms, humid: rooms % 2 === 0 });
+  for (const humid of [false, true]) combos.push({ storage: 'direct', dhw: 'tank', primary: true, hcs: 2, rooms: 4, humid });
+  const comboName = (c) => `combo ${c.storage} ${c.dhw} ${c.primary ? 'pp' : 'nopp'} hc${c.hcs}${c.boiler ? ' boiler' : ''}${c.hybrid ? ` ${c.hybrid}` : ''}${c.rooms ? ` rooms${c.rooms}${c.humid ? ' rh' : ''}` : ''}`;
+  const ROOM_NAMES = ['Ground floor', 'First floor', 'Attic', 'Cellar', 'Office'];
+  const roomsOf = (count, humid) => Array.from({ length: count }, (_, x) => ({ name: ROOM_NAMES[x], temperature: `sensor.t_xroom${x + 1}`,
+    ...(humid ? { humidity: `sensor.t_xroom${x + 1}_rh` } : {}) }));
+  const roomStates = (count) => Object.fromEntries(Array.from({ length: count }, (_, x) => [[`sensor.t_xroom${x + 1}`, [(20.4 + x * 0.7).toFixed(1), '°C']],
+    [`sensor.t_xroom${x + 1}_rh`, [String(44 + x * 3), '%']]]).flat());
+
   // A synthetic installation without preset: every entity is mapped by hand, so the case shows exactly the parts it names.
   const installation = (c, idx) => {
     const ent = {
@@ -302,18 +357,31 @@
     if (c.dhw !== 'none') Object.assign(ent, { valve: 'binary_sensor.t_valve', dhw_top: 'sensor.t_dhw_top', dhw_bottom: 'sensor.t_dhw_bottom' });
     if (c.dhw !== 'none' && idx % 2) ent.dhw_middle = 'sensor.t_dhw_middle';
     if (c.dhw === 'solar') Object.assign(ent, { solar_collector: 'sensor.t_collector', solar_pump: 'binary_sensor.t_solar_pump' });
-    if (['parallel', 'combined'].includes(c.storage)) Object.assign(ent, { buffer_top: 'sensor.t_buffer_top', buffer_bottom: 'sensor.t_buffer_bottom' });
+    if (['parallel', 'combined', 'condenser'].includes(c.storage)) Object.assign(ent, { buffer_top: 'sensor.t_buffer_top', buffer_bottom: 'sensor.t_buffer_bottom' });
     if (c.storage === 'parallel-empty') config.buffer = true;
     if (c.storage === 'combined') config.storage = 'combined';
+    if (c.storage === 'condenser') {
+      Object.assign(config, { condenser: 'tank', source_type: 'exhaust' });
+      ['flow', 'return', 'volume', 'valve'].forEach((key) => { delete ent[key]; });
+      Object.assign(ent, { source_in: 'sensor.t_src_in', source_out: 'sensor.t_src_out', hot_gas: 'sensor.t_hot_gas' });
+    }
     if (c.dhw === 'fws') config.dhw_type = 'fresh_water';
     if (c.dhw === 'tit') config.dhw_type = 'tank_in_tank';
     if (c.storage.startsWith('series')) config.series_buffer = true;
     if (c.storage === 'series-fixed') config.series_bypass = false;
+    // The series buffer with a bypass valve has sensors of its own (#630): three, two or one, so each placement of the values is drawn.
+    if (c.storage === 'series') Object.assign(ent, [{ series_buffer_top: 'sensor.t_sb_top', series_buffer_middle: 'sensor.t_sb_middle', series_buffer_bottom: 'sensor.t_sb_bottom' },
+      { series_buffer_top: 'sensor.t_sb_top', series_buffer_bottom: 'sensor.t_sb_bottom' }, { series_buffer_middle: 'sensor.t_sb_middle' }][idx % 3]);
     if (c.primary) config.primary_pump = true;
     if (c.boiler) Object.assign(ent, { boiler_state: 'binary_sensor.t_boiler', boiler_power: 'sensor.t_boiler_power', boiler_flow: 'sensor.t_boiler_flow' });
+    if (c.hybrid) {
+      config.source_type = 'air';
+      if (c.hybrid === 'parallel') config.boiler_parallel = true; else config.hydraulic_separator = true;
+      if (c.boiler && idx % 2) Object.assign(config, { bivalence_heating: -5, bivalence_dhw: 0, alternative_point: -15 });
+    }
     if (idx % 5 === 1) ent.heater = 'sensor.t_heater';
     if (idx % 5 === 2 && c.dhw !== 'none') ent.dhw_heater = 'sensor.t_dhw_heater';
-    if (idx % 5 === 3 && ['parallel', 'parallel-empty', 'combined'].includes(c.storage)) ent.buffer_heater = 'sensor.t_buffer_heater';
+    if (idx % 5 === 3 && ['parallel', 'parallel-empty', 'combined', 'condenser'].includes(c.storage)) ent.buffer_heater = 'sensor.t_buffer_heater';
     if (idx % 4 === 1) Object.assign(ent, { pv: 'sensor.t_pv', battery: 'sensor.t_battery', grid: 'sensor.t_grid' });
     if (idx % 4 === 1) config.power_sources = 'manual';
     for (let n = 1; n <= c.hcs; n++) {
@@ -322,6 +390,7 @@
       if (n > 1) config[`hc${n}_type`] = EMITTERS[(idx + n) % 3];
     }
     if (c.hcs === 1) config.hc_type = EMITTERS[idx % 3];
+    if (c.rooms) config.rooms = roomsOf(c.rooms, c.humid);
     return config;
   };
   const statesOf = (c, st) => {
@@ -335,10 +404,13 @@
       'binary_sensor.t_valve': st === 'dhw' ? 'on' : 'off', 'sensor.t_dhw_top': ['49', '°C'], 'sensor.t_dhw_middle': ['44', '°C'], 'sensor.t_dhw_bottom': ['38', '°C'],
       'sensor.t_collector': ['61', '°C'], 'binary_sensor.t_solar_pump': ['dhw', 'idle'].includes(st) ? 'on' : 'off',
       'sensor.t_buffer_top': ['34', '°C'], 'sensor.t_buffer_bottom': ['29', '°C'],
+      'sensor.t_sb_top': ['33.5', '°C'], 'sensor.t_sb_middle': ['31', '°C'], 'sensor.t_sb_bottom': ['28.5', '°C'],
       'sensor.t_heater': st === 'defrost' ? '1' : '0', 'sensor.t_dhw_heater': st === 'dhw' ? '1' : '0', 'sensor.t_buffer_heater': st === 'defrost' ? '2' : '0',
       'sensor.t_pv': ['2100', 'W'], 'sensor.t_battery': ['0', 'W'], 'sensor.t_grid': [run ? '300' : '0', 'W'],
       'binary_sensor.t_boiler': c.boiler && ['heat', 'idle'].includes(st) ? 'on' : 'off', 'sensor.t_boiler_power': [c.boiler && ['heat', 'idle'].includes(st) ? '8000' : '0', 'W'],
       'sensor.t_boiler_flow': ['52', '°C'],
+      ...(c.storage === 'condenser' ? { 'sensor.t_src_in': ['21.4', '°C'], 'sensor.t_src_out': ['1.8', '°C'], 'sensor.t_hot_gas': ['68', '°C'] } : {}),
+      ...(c.rooms ? roomStates(c.rooms) : {}),
     };
     for (let n = 1; n <= c.hcs; n++) {
       out[`sensor.t_hc${n}_flow`] = [String(st === 'cool' ? 18 : 34 - n), '°C'];
@@ -393,7 +465,7 @@
     });
   };
   const at = (s, e) => `${s.el.id}@${Math.round(e.at.x)},${Math.round(e.at.y)}`;
-  const COMPONENTS = '#hp-box, rect.boiler-box, rect.tank, rect.fws, circle.valve, circle.pump, rect.radiator, rect.screed, rect.collector, path.house';
+  const COMPONENTS = '#hp-box, rect.boiler-box, rect.sep-box, rect.tank, rect.fws, circle.valve, circle.pump, rect.radiator, rect.screed, rect.collector, path.house';
   // Components that sit on each other by design: the solar collector lies on the roof of the house.
   const ON_TOP = [['collector', 'house']];
   const kind = (el) => el.id || el.getAttribute('class');
@@ -436,9 +508,9 @@
     check(!dead.length, `${label}: flowing pipes do not end at closed pipes (${dead.join(' ')})`);
   };
 
-  if (!sweep) for (const [idx, c] of combos.entries()) {
+  if (!sweep && installationsPart) for (const [idx, c] of combos.entries()) {
     const config = installation(c, idx);
-    const name = `combo ${c.storage} ${c.dhw} ${c.primary ? 'pp' : 'nopp'} hc${c.hcs}${c.boiler ? ' boiler' : ''}`;
+    const name = comboName(c);
     let card = null; let shapes = null; let lastSvg;
     // Hot-water operation only where a tank is drawn.
     for (const st of STATES.filter((x) => x !== 'dhw' || c.dhw !== 'none')) {
@@ -462,12 +534,14 @@
   // Each wall can carry a plain rod and one at each sensor height. Exhaust the subsets
   // on both walls independently of the snapshot rotation, including every combination
   // of solar and hot-water preparation that can occupy the same wall.
-  if (!dump && !sweep) {
-    for (const [storage, dhw] of [['parallel', 'tank'], ['parallel', 'fws'], ['combined', 'tank'], ['combined', 'fws'], ['combined', 'tit']]) {
+  if (!dump && !sweep && installationsPart) {
+    // A combined storage also with the smallest hot-water share (#316), where the rods have the least room.
+    for (const [storage, dhw, share] of [['parallel', 'tank'], ['parallel', 'fws'], ['combined', 'tank'], ['combined', 'fws'], ['combined', 'tit'], ['combined', 'tank', 30], ['combined', 'tit', 30]]) {
       const station = storage === 'parallel' && dhw === 'fws';
       for (const solar of station ? [false] : [false, true]) for (let mask = 0; mask < 16; mask++) {
         const c = { storage, dhw, hcs: mask % 2 ? 6 : 1, primary: true, boiler: true };
         const config = installation(c, mask);
+        if (share) config.storage_dhw_share = share;
         config.language = mask % 2 ? 'de' : 'en';
         config.narrow_values = true;
         config.hc_return_label = true;
@@ -482,10 +556,11 @@
           delete ent[`${tank}_heater`];
           for (const suffix of present) ent[`${tank}_heater${suffix}`] = 'binary_sensor.t_rod';
         }
-        const name = `wall ${storage} ${dhw} solar=${solar} rods=${mask} ${config.language} ${config.layout} hc${c.hcs}`;
+        const name = `wall ${storage} ${dhw}${share ? ` share=${share}` : ''} solar=${solar} rods=${mask} ${config.language} ${config.layout} hc${c.hcs}`;
         let card;
+        // In "cool" the rods report their power, which stands at each rod where there is room (#449).
         for (const mode of ['heat', 'cool'].filter((m) => want(`${name} ${m}`))) {
-          const hass = hassOf(toStates({ ...statesOf(c, mode), 'sensor.t_buffer_middle': ['33', '°C'], 'binary_sensor.t_rod': 'on',
+          const hass = hassOf(toStates({ ...statesOf(c, mode), 'sensor.t_buffer_middle': ['33', '°C'], 'binary_sensor.t_rod': mode === 'cool' ? [mask % 2 ? '12.4' : '0.85', 'kW'] : 'on',
             'sensor.t_mix': ['85', '%'], 'sensor.t_set': ['35', '°C'], 'sensor.t_pressure': ['1.8', 'bar'], 'sensor.t_humidity': ['72', '%'] }));
           if (!card) card = mount(config, hass, mask % 3 === 0); else card.hass = hass;
           check(card.shadowRoot.querySelectorAll('.heater-flange').length === present.length * (station ? 1 : 2), `${name}: configured rods drawn`);
@@ -501,7 +576,7 @@
   // pass draws every demo and every combination once more with, for each text, the longest translation of all built-in languages
   // (a new language is included without a change here), wide but realistic values and long circuit names. Collision checks only:
   // nothing of this pass enters the snapshot.
-  if (!dump) {
+  if (!dump && installationsPart) {
     for (const [i, s] of setups.entries()) {
       for (const layout of [...HFC_LAYOUTS, 'narrow']) {
         const narrow = layout === 'narrow';
@@ -521,7 +596,7 @@
     for (const [idx, c] of combos.entries()) {
       const config = named(installation(c, idx));
       const narrow = idx % 2 === 1;
-      const name = `${LONG}: combo ${c.storage} ${c.dhw} ${c.primary ? 'pp' : 'nopp'} hc${c.hcs}${c.boiler ? ' boiler' : ''} ${narrow ? 'narrow' : config.layout}`;
+      const name = `${LONG}: ${comboName(c)} ${narrow ? 'narrow' : config.layout}`;
       let card = null;
       for (const st of ['heat', 'dhw', 'cool'].filter((x) => x !== 'dhw' || c.dhw !== 'none')) {
         const hass = hassOf(toStates(widen(statesOf(c, st))));
@@ -538,7 +613,7 @@
   // Labels only compete inside a zone. The circuit row and the heat source each get every combination of the options that put
   // labels into them, once in English (labels must also fit their budgets) and once with the longest texts and widest values.
   // The rest of the drawing stays fixed; layouts and narrow cards rotate through the cases. Collision checks only, no snapshot.
-  if (!dump) {
+  if (!dump && zonesPart) {
     const LAYOUTS = [...HFC_LAYOUTS, 'narrow'];
     const placed = (config, idx) => {
       const layout = LAYOUTS[idx % LAYOUTS.length];
@@ -573,12 +648,58 @@
         await probe(`${LONG}: ${name}`, named(config), long, { narrow });
         idx++;
       }
-    // Heat source: source type × unit drawing (air only; brine and water draw the loop) × brine pressure × spread × source flow.
-    const UNITS = [...HFC_UNIT_STYLES.filter((u) => u !== 'auto').flatMap((u) => (u === 'vaillant' ? HFC_UNIT_SIZES.map((size) => [u, size])
-      : ['panasonic', 'bosch', 'buderus', 'bosch_compact', 'buderus_compact'].includes(u) ? [[u, 'medium'], [u, 'large']] : [[u]]))];
+    // Return of the heat pump: gauge × boiler × primary pump × hot water × pressure of the circuit × focus view, normal and critical.
     idx = 0;
-    for (const source of SOURCES) for (const [unit, size] of source === 'air' ? UNITS : [['generic']]) for (const pressure of [false, true])
-      for (const spread of [true, false]) for (const volume of [false, true]) {
+    for (const boiler of [false, true]) for (const primary of [false, true]) for (const dhw of ['none', 'tank']) for (const circuit of [false, true])
+      for (const low of [false, true]) for (const view of ['wide', 'narrow', 'values', 'focus']) {
+        const c = { storage: 'parallel', dhw, primary, hcs: 1 };
+        const config = installation(c, 0);
+        placed(config, idx);
+        const narrow = view !== 'wide';
+        config.hc_pressure_min = 1; config.hc_pressure_crit = 0.5;
+        if (view === 'values') config.narrow_values = true;
+        if (view === 'focus') config.narrow_focus = true;
+        Object.assign(config.entities, { system_pressure: 'sensor.t_system' });
+        if (circuit) config.entities.hc_pressure = 'sensor.t_pressure';
+        if (boiler) Object.assign(config.entities, { boiler_state: 'binary_sensor.t_boiler', boiler_power: 'sensor.t_boiler_power', boiler_flow: 'sensor.t_boiler_flow' });
+        const extra = { 'sensor.t_system': [low ? '0.4' : '1.8', 'bar'], 'sensor.t_pressure': ['1.8', 'bar'], 'binary_sensor.t_boiler': 'on', 'sensor.t_boiler_power': ['12', 'kW'], 'sensor.t_boiler_flow': ['55', '°C'] };
+        const name = `zone return${boiler ? ' boiler' : ''}${primary ? ' pp' : ''} ${dhw}${circuit ? ' circuit' : ''}${low ? ' low' : ''} ${view}`;
+        if (!sweep) await probe(name, config, { ...statesOf(c, 'heat'), ...extra }, { narrow, english: true });
+        await probe(`${LONG}: ${name}`, named(config), { ...widen({ ...statesOf(c, idx % 2 ? 'cool' : 'heat'), ...extra }), 'sensor.t_system': [low ? '0.4' : '10.2', 'bar'] }, { narrow });
+        idx++;
+      }
+    // Hybrid generator column (#493): parallel boiler, separator, both × primary pump × hot water × switch points × the generator
+    // that runs (heat pump, boiler, both) × focus view. The boiler block and the separator labels must stay clear of the others.
+    idx = 0;
+    for (const hybrid of ['parallel', 'separator', 'separator-boiler']) for (const primary of [false, true]) for (const dhw of ['none', 'tank'])
+      for (const points of [false, true]) for (const run of ['hp', 'boiler', 'both']) for (const view of ['wide', 'narrow', 'focus']) {
+        if (hybrid === 'separator' && (points || run !== 'hp')) continue;
+        const c = { storage: 'direct', dhw, primary, hcs: 1, boiler: hybrid !== 'separator', hybrid };
+        const config = installation(c, 0);
+        placed(config, idx);
+        const narrow = view !== 'wide';
+        if (view === 'focus') config.narrow_focus = true;
+        delete config.bivalence_heating; delete config.bivalence_dhw; delete config.alternative_point;
+        if (points) Object.assign(config, { bivalence_heating: -12, bivalence_dhw: -10, alternative_point: -20 });
+        // The system pressure gauge, which the column displaces from its place on the heat pump's return (#609).
+        config.entities.system_pressure = 'sensor.t_system';
+        const extra = { 'sensor.t_system': ['1.9', 'bar'], 'binary_sensor.t_boiler': run === 'hp' ? 'off' : 'on', 'sensor.t_boiler_power': [run === 'hp' ? '0' : '14', 'kW'], 'sensor.t_boiler_flow': ['55', '°C'],
+          ...(run === 'boiler' ? { 'binary_sensor.t_compressor': 'off', 'sensor.t_power': ['8', 'W'], 'sensor.t_volume': ['0', 'L/h'] } : {}) };
+        const name = `zone hybrid ${hybrid}${primary ? ' pp' : ''} ${dhw}${points ? ' points' : ''} ${run} ${view}`;
+        if (!sweep) await probe(name, config, { ...statesOf(c, 'heat'), ...extra }, { narrow, english: true });
+        await probe(`${LONG}: ${name}`, named(config), { ...widen({ ...statesOf(c, idx % 2 ? 'cool' : 'heat'), ...extra }), 'sensor.t_boiler_power': [run === 'hp' ? '0' : '24.5', 'kW'] }, { narrow });
+        idx++;
+      }
+    // Heat source: source type × unit drawing (air only; brine and water draw the loop) × brine pressure × spread (off, K, °C) × source flow
+    // × a second unit of a cascade at the buffer (#173, units[].target: buffer), whose slot stands under the heat pump, with its own
+    //   keys: the status under its name, the air inlet under its box and the temperatures of its pipes (0.24)
+    // × the condensate tray heater of an air unit (#423), a line on the bottom edge of the box under the COP. An air unit draws no
+    // brine pressure and no source flow, so the tray runs only without them: the doubled air cases had pushed the run to its time limit.
+    const UNITS = [...HFC_UNIT_STYLES.filter((u) => u !== 'auto').flatMap((u) => (u === 'vaillant' ? HFC_UNIT_SIZES.map((size) => [u, size])
+      : ['panasonic', 'viessmann', 'bosch', 'buderus', 'bosch_compact', 'buderus_compact'].includes(u) ? [[u, 'medium'], [u, 'large']] : [[u]]))];
+    idx = 0;
+    for (const source of [...SOURCES, 'exhaust']) for (const [unit, size] of source === 'air' ? UNITS : [['generic']]) for (const pressure of [false, true])
+      for (const spread of [true, false]) for (const volume of [false, true]) for (const atBuffer of [false, true]) for (const tray of source === 'air' && !pressure && !volume ? [false, true] : [false]) {
         const c = { storage: 'parallel', dhw: 'tank', primary: true, hcs: 1 };
         const config = installation(c, 0);
         const narrow = placed(config, idx);
@@ -587,18 +708,51 @@
         Object.assign(config.entities, { source_in: 'sensor.t_src_in', source_out: 'sensor.t_src_out' });
         if (pressure) config.entities.brine_pressure = 'sensor.t_brine_pressure';
         if (volume) config.entities.source_volume = 'sensor.t_src_volume';
-        const extra = { 'sensor.t_src_in': ['4.2', '°C'], 'sensor.t_src_out': ['1.1', '°C'], 'sensor.t_brine_pressure': ['1.6', 'bar'], 'sensor.t_src_volume': ['1650', 'L/h'] };
-        const name = `zone source ${source} ${unit}${size ? `-${size}` : ''}${pressure ? ' pressure' : ''}${spread ? '' : ' nospread'}${volume ? ' volume' : ''} ${narrow ? 'narrow' : config.layout}`;
+        if (tray) Object.assign(config.entities, { tray_heater: 'binary_sensor.t_tray', tray_temp: 'sensor.t_tray_temp' });
+        if (atBuffer) config.units = [{ power: 'sensor.t_unit1', heat: 'sensor.t_unit1_heat', heat_max_age: 0 },
+          { name: 'Unit 2', power: 'sensor.t_unit2', heat: 'sensor.t_unit2_heat', heat_max_age: 0, target: 'buffer', mode: 'sensor.t_unit2_mode',
+            defrost: 'sensor.t_unit2_mode', fan_speed: 'sensor.t_unit2_fan', source_in: 'sensor.t_unit2_air', flow: 'sensor.t_unit2_flow', return: 'sensor.t_unit2_return' }];
+        const extra = { 'sensor.t_src_in': ['4.2', '°C'], 'sensor.t_src_out': ['1.1', '°C'], 'sensor.t_brine_pressure': ['1.6', 'bar'], 'sensor.t_src_volume': ['1650', 'L/h'],
+          'binary_sensor.t_tray': 'on', 'sensor.t_tray_temp': ['1.8', '°C'],
+          ...(atBuffer ? { 'sensor.t_unit1': ['2150', 'W'], 'sensor.t_unit1_heat': ['7.4', 'kW'], 'sensor.t_unit2': ['3250', 'W'], 'sensor.t_unit2_heat': ['11.8', 'kW'],
+            'sensor.t_unit2_mode': idx % 2 ? 'defrost' : 'heating', 'sensor.t_unit2_fan': ['560', 'rpm'], 'sensor.t_unit2_air': ['-12.4', '°C'],
+            'sensor.t_unit2_flow': ['48.5', '°C'], 'sensor.t_unit2_return': ['43.0', '°C'] } : {}) };
+        const name = `zone source ${source} ${unit}${size ? `-${size}` : ''}${pressure ? ' pressure' : ''}${spread ? '' : ' nospread'}${volume ? ' volume' : ''}${atBuffer ? ' unitbuf' : ''}${tray ? ' tray' : ''} ${narrow ? 'narrow' : config.layout}`;
         if (!sweep) await probe(name, config, { ...statesOf(c, 'heat'), ...extra }, { narrow, english: true });
         await probe(`${LONG}: ${name}`, named(config), widen({ ...statesOf(c, idx % 2 ? 'defrost' : 'heat'), ...extra }), { narrow });
-        idx++;
+        // spread_unit °C makes the ΔT label wider: the same case in °C, at the same place, so the K cases keep their layout.
+        if (spread) {
+          const deg = { ...config, spread_unit: '°C' };
+          if (!sweep) await probe(`${name} degC`, deg, { ...statesOf(c, 'heat'), ...extra }, { narrow, english: true });
+          await probe(`${LONG}: ${name} degC`, named(deg), widen({ ...statesOf(c, idx % 2 ? 'defrost' : 'heat'), ...extra }), { narrow });
+        }
+        // The cases with the unit at the buffer and with the tray heater share the place and state of their case without them,
+        // so those keep their layout.
+        if (atBuffer && (tray || source !== 'air' || pressure || volume)) idx++;
       }
+    // House with further rooms (#392): circuits × rooms (up to six rows) × humidity × wide, narrow and phone focus.
+    idx = 0;
+    for (const hcs of [1, 2]) for (let rooms = 1; rooms <= 6 - hcs; rooms++) for (const humid of [false, true]) for (const view of ['wide', 'narrow', 'focus']) {
+      const c = { storage: 'parallel', dhw: 'tank', primary: false, hcs, rooms, humid };
+      const config = installation(c, 0);
+      placed(config, idx);
+      if (view === 'wide' && !config.layout) config.layout = HFC_LAYOUTS[0];
+      if (view !== 'wide') delete config.layout;
+      if (view === 'focus') config.narrow_focus = true;
+      const narrow = view !== 'wide';
+      const extra = { 'sensor.t_hc2_room': ['20.6', '°C'] };
+      if (hcs > 1) config.entities.hc2_room = 'sensor.t_hc2_room';
+      const name = `zone house hc${hcs} rooms${rooms}${humid ? ' rh' : ''} ${view}`;
+      if (!sweep) await probe(name, config, { ...statesOf(c, 'heat'), ...extra }, { narrow, english: true });
+      await probe(`${LONG}: ${name}`, named(config), widen({ ...statesOf(c, idx % 2 ? 'cool' : 'heat'), ...extra }), { narrow });
+      idx++;
+    }
   }
 
   /* ---------- 5. field cases ---------- */
   // Installations from layout bug reports (test/field-cases.js, made by scripts/report-fixture.mjs): as reported, as a narrow
   // card and with long texts and wide values. The preset only lends its unit drawing; every entity is mapped in the case.
-  if (!dump) {
+  if (!dump && zonesPart) {
     for (const f of window.HFC_FIELD_CASES || []) {
       const config = { ...f.config };
       if (!config.unit_style && HFC_PRESETS[f.preset]?.unit_style) config.unit_style = HFC_PRESETS[f.preset].unit_style;
@@ -620,10 +774,42 @@
     return;
   }
   if (!update) check(!!base, 'snapshot baseline test/topology-snapshot.js is loaded');
-  if (!only && !sweep) KNOWN.forEach((x, k) => check(x.sweepOnly || knownSeen.has(k), `known conflict no longer occurs, remove it from KNOWN: ${x.why}`));
+  /* ---------- 6. the card's own words in every language ---------- */
+  // A collision check passes a label that was shortened to "…", so a translation that does not fit went unnoticed (discussion #624).
+  // Here every language draws its own words with the usual values: nothing the card itself says may be shortened. Only names a user
+  // wrote may (sections 3 and 4 use long ones). The widths are the three type sizes of the schematic.
+  if (!dump && !sweep && languagesPart) {
+    const languages = Object.keys(HFC_LANGUAGES).filter((l) => l !== 'en');
+    const own = setups.map((s, i) => ({ name: `demo ${i}`, config: s.config, states: (scen) => s.states(scen), setup: s, scens: ['heat', 'dhw', 'idle'] }));
+    const part6 = (storage, dhw, hcs, idx, extra = {}, states = {}) => {
+      const c = { storage, dhw, primary: false, hcs }; const config = installation(c, idx);
+      delete config.layout; Object.assign(config.entities, extra);
+      return { name: `${storage} ${dhw} hc${hcs}${Object.keys(extra).length ? ` ${Object.keys(extra).join(' ')}` : ''}`, config, states: (scen) => ({ ...statesOf(c, scen), ...states }), scens: dhw === 'none' ? ['heat'] : ['heat', 'dhw'] };
+    };
+    own.push(part6('series', 'tank', 1, 0), part6('series-fixed', 'none', 1, 0), part6('parallel', 'fws', 2, 0), part6('combined', 'tit', 2, 0), part6('parallel-empty', 'tank', 2, 0),
+      part6('parallel', 'tank', 2, 0, { source_in: 'sensor.t_in', source_volume: 'sensor.t_vol', hc_curve_offset: 'sensor.t_curve' },
+        { 'sensor.t_in': ['4.2', '°C'], 'sensor.t_vol': ['1650', 'l/h'], 'sensor.t_curve': ['-2.5', 'K'] }),
+      part6('parallel', 'tank', 3, 0, { hc_setpoint: 'sensor.t_set', hc_curve_offset: 'sensor.t_curve', hc2_setpoint: 'sensor.t_set', hc2_curve_offset: 'sensor.t_curve' },
+        { 'sensor.t_set': ['35', '°C'], 'sensor.t_curve': ['-2.5', 'K'] }));
+    for (const lang of languages) for (const width of [900, 600, 360]) for (const c of own) {
+      const name = `words ${lang} ${width} px: ${c.name}`;
+      if (!want(name)) continue;
+      const config = { ...c.config, language: lang };
+      let card = null;
+      for (const scen of c.scens) {
+        const hass = hassOf(toStates(c.states(scen)), c.setup?.registry || {}, c.setup?.energy, c.setup);
+        if (!card) card = mount(config, hass, false, width); else card.hass = hass;
+        await quiet(card);
+        checkDrawing(card, `${name} ${scen}`); checkFits(card, `${name} ${scen}`, true);
+      }
+      if (card) done(card);
+    }
+  }
+
+  if (!only && !sweep) KNOWN.forEach((x, k) => check(x.sweepOnly || (part && (x.part || 'zones') !== part) || knownSeen.has(k), `known conflict no longer occurs, remove it from KNOWN: ${x.why}`));
   // The first changed cases are written out in full, so they can be compared with `topology-snapshot.mjs --out` of another state.
   let changed = '';
-  if (!update && base && !only && !sweep) {
+  if (!update && base && !only && !sweep && installationsPart) {
     for (const [key, value] of Object.entries(results)) {
       if (!(key in base)) { check(false, `snapshot: new case ${key} (update the baseline)`); continue; }
       const [g, s] = value.split(' '); const [bg, bs] = base[key].split(' ');

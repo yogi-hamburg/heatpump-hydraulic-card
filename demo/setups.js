@@ -120,6 +120,9 @@ const emsStates = (s) => ({
   'sensor.ems_esp_boiler_outdoortemp': ['2.8', '°C'], 'sensor.ems_esp_boiler_dhw_curtemp': ['47.5', '°C'], 'sensor.ems_esp_boiler_dhw_seltemp': ['52', '°C'],
   'sensor.ems_esp_thermostat_hc1_currtemp': ['21.4', '°C'], 'sensor.ems_esp_thermostat_hc1_seltemp': ['21.5', '°C'],
   'sensor.ems_esp_mixer_hc1_flowtemphc': ['34.0', '°C'],
+  // Condensate tray heater (EA0) while defrosting, drain pan temperature (TA4).
+  'binary_sensor.ems_esp_boiler_hpea0': s === 'defrost' ? 'on' : 'off',
+  'sensor.ems_esp_boiler_hpta4': [{ heat: '1.8', dhw: '1.6', defrost: '4.5', idle: '2.1' }[s], '°C'],
   // Totals only; today and month come from the simulated long-term statistics (emsStatistics).
   'sensor.ems_esp_boiler_nrgconscompheating': { state: '4210.5', attributes: { unit_of_measurement: 'kWh', state_class: 'total_increasing' } },
   'sensor.ems_esp_boiler_nrgsuppheating': { state: '17890.2', attributes: { unit_of_measurement: 'kWh', state_class: 'total_increasing' } },
@@ -127,15 +130,15 @@ const emsStates = (s) => ({
   'sensor.ems_esp_boiler_uptimecontrol': { state: '312450', attributes: { unit_of_measurement: 'min', state_class: 'total_increasing' } },
 });
 const emsStatistics = {
-  'sensor.ems_esp_boiler_nrgconscompheating': { today: 9.6, yesterday: 12.1, week: 58.3, month: 210.4, year: 1890.7 },
-  'sensor.ems_esp_boiler_nrgsuppheating': { today: 38.9, yesterday: 47.2, week: 231.0, month: 812.0, year: 7610.3 },
-  'sensor.ems_esp_boiler_totalcompstarts': { today: 4, yesterday: 6, week: 31, month: 118, year: 1102 },
-  'sensor.ems_esp_boiler_uptimecontrol': { today: 610, yesterday: 790, week: 3950, month: 14200, year: 131000 },
+  'sensor.ems_esp_boiler_nrgconscompheating': { today: 9.6, yesterday: 12.1, week: 58.3, month: 210.4, last_month: 305.8, year: 1890.7 },
+  'sensor.ems_esp_boiler_nrgsuppheating': { today: 38.9, yesterday: 47.2, week: 231.0, month: 812.0, last_month: 1204.5, year: 7610.3 },
+  'sensor.ems_esp_boiler_totalcompstarts': { today: 4, yesterday: 6, week: 31, month: 118, last_month: 164, year: 1102 },
+  'sensor.ems_esp_boiler_uptimecontrol': { today: 610, yesterday: 790, week: 3950, month: 14200, last_month: 19800, year: 131000 },
 };
 // Simulated long-term statistics: change of a total counter per calendar period (recorder/statistic_during_period).
 const statChange = (setup, msg) => {
   const c = msg.calendar || {};
-  const v = setup.statistics?.[msg.statistic_id]?.[c.period === 'day' ? (c.offset ? 'yesterday' : 'today') : c.period];
+  const v = setup.statistics?.[msg.statistic_id]?.[c.period === 'day' ? (c.offset ? 'yesterday' : 'today') : c.period === 'month' && c.offset ? 'last_month' : c.period];
   return v === undefined ? Promise.reject(new Error('no statistics')) : Promise.resolve({ change: v });
 };
 // Simulated history (compact format of the history API, seconds): one day of operating modes, ending in heating.
@@ -146,6 +149,59 @@ const historySim = (setup, msg) => {
     // A setup can bring its own history for switches and helpers: [hours ago, state].
     if (setup.history?.[id]) { out[id] = setup.history[id].map(([h, st]) => ({ s: st, lu: (now - h * 3600000) / 1000 })); continue; }
     out[id] = plan.map(([h, k]) => { const v = setup.states(k)[id]; const st = Array.isArray(v) ? v[0] : (v && typeof v === 'object' ? v.state : v); return { s: String(st), lu: (now - h * 3600000) / 1000 }; });
+  }
+  return Promise.resolve(out);
+};
+// Simulated monthly changes of the total counters (recorder/statistics_during_period, period month) for the monthly COP (#480): a
+// year's value spread over the months by the heating season, with a COP that varies a little from month to month.
+const monthSim = (setup, msg) => {
+  if (msg.period !== 'month') return Promise.reject(new Error('not simulated'));
+  const weight = [1, 0.9, 0.75, 0.5, 0.3, 0.15, 0.12, 0.12, 0.25, 0.5, 0.75, 0.95];
+  const out = {};
+  for (const id of msg.statistic_ids || []) {
+    const year = setup.statistics?.[id]?.year;
+    if (!year) continue;
+    const rows = [];
+    for (let d = new Date(msg.start_time); d.getTime() < Date.now(); d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+      const mon = d.getMonth();
+      rows.push({ start: d.getTime(), change: Math.round((year / 6.29) * weight[mon] * (1 + 0.06 * Math.sin(mon + id.length)) * 10) / 10 });
+    }
+    out[id] = rows;
+  }
+  return Promise.resolve(out);
+};
+// Simulated daily minimum of a brine inlet (recorder/statistics_during_period, types min) for the lowest brine temperature (#27):
+// it falls from about 6 °C in October to about −1 °C in late January and recovers towards spring; the season before was 0.8 K colder.
+const brineMinSim = (setup, msg) => {
+  const id = msg.statistic_ids?.[0];
+  if (!/brinein/.test(id || '') || !(msg.types || []).includes('min')) return Promise.reject(new Error('not simulated'));
+  const rows = []; const day = 86400000;
+  for (let t = Date.parse(msg.start_time); t < Date.now(); t += day) {
+    const d = new Date(t); const oct = new Date(d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1, 9, 1).getTime();
+    const x = (t - oct) / day; const colder = Date.now() - t > 365 * day ? 0.8 : 0;
+    rows.push({ start: t, end: t + day, min: Math.round((6 - 7 * Math.sin(Math.PI * Math.min(Math.max(x, 0), 240) / 240) - colder + Math.sin(x) * 0.4) * 10) / 10 });
+  }
+  return Promise.resolve({ [id]: rows });
+};
+// Simulated daily statistics of a house for the energy signature (#427): a year of outdoor means from about −2 °C in January to
+// 20 °C in July with weather on top, a room near 21 °C, and the heat of a house of 180 W/K with 0.9 kW of free heat, give or take
+// what the sun and the wind do on the day.
+const buildingSim = (setup, msg) => {
+  const b = setup.building;
+  if (!b || !(msg.statistic_ids || []).includes(b.heat)) return Promise.reject(new Error('not simulated'));
+  const day = 86400000; const out = { [b.heat]: [], [b.outdoor]: [], ...(b.room ? { [b.room]: [] } : {}) };
+  const end = msg.end_time ? Date.parse(msg.end_time) : Date.now();
+  let sum = 0;
+  // Local midnights, as the card asks them: a step of 24 hours would drift by the hour of daylight saving time.
+  for (let d = new Date(msg.start_time), n = 0; d.getTime() < end; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), n++) {
+    const t = d.getTime(); const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(); const doy = (t - new Date(d.getFullYear(), 0, 1).getTime()) / day;
+    const outdoor = 9 - 11 * Math.cos((2 * Math.PI * (doy - 15)) / 365) + 3 * Math.sin(n * 1.7) + 2 * Math.sin(n * 0.37);
+    const room = 21 + 0.3 * Math.sin(n * 0.9);
+    const kwh = Math.max(0, (180 * (room - outdoor) - 900 + 260 * Math.sin(n * 2.3)) * ((next - t) / 3600000) / 1000);
+    sum += kwh;
+    out[b.heat].push({ start: t, end: next, change: Math.round(kwh * 10) / 10, sum: Math.round((5000 + sum) * 10) / 10 });
+    out[b.outdoor].push({ start: t, end: next, mean: Math.round(outdoor * 10) / 10 });
+    if (b.room) out[b.room].push({ start: t, end: next, mean: Math.round(room * 10) / 10 });
   }
   return Promise.resolve(out);
 };
@@ -346,7 +402,7 @@ const luxtronikStates = (s) => ({
   'sensor.luxtronik2_heat_amount_flow_rate': [{ heat: '1520', dhw: '1280', defrost: '1480', idle: '0' }[s], 'l/h'],
   'sensor.luxtronik2_heat_source_flow_rate': [{ heat: '2350', dhw: '2350', defrost: '2350', idle: '0' }[s], 'l/h'],
   'sensor.luxtronik2_heat_source_input_temperature': ['9.4', '°C'], 'sensor.luxtronik2_heat_source_output_temperature': [{ heat: '6.1', dhw: '6.4', defrost: '7.0', idle: '9.3' }[s], '°C'],
-  'sensor.luxtronik2_outdoor_temperature': ['7.8', '°C'], 'sensor.luxtronik2_dhw_temperature': [{ heat: '49.2', dhw: '50.4', defrost: '49.0', idle: '49.6' }[s], '°C'],
+  'sensor.luxtronik2_outdoor_temperature': { state: '7.8', attributes: { unit_of_measurement: '°C', state_class: 'measurement' } }, 'sensor.luxtronik2_dhw_temperature': [{ heat: '49.2', dhw: '50.4', defrost: '49.0', idle: '49.6' }[s], '°C'],
   'number.luxtronik2_dhw_target_temperature': ['50', '°C'], 'select.luxtronik2_heating_mode': 'Automatic',
   'sensor.luxtronik2_current_power_consumption': [{ heat: '1180', dhw: '1790', defrost: '1010', idle: '0' }[s], 'W'],
   'sensor.luxtronik2_current_heat_output': [{ heat: '5260', dhw: '6930', defrost: '0', idle: '0' }[s], 'W'],
@@ -354,7 +410,7 @@ const luxtronikStates = (s) => ({
   'sensor.luxtronik2_flow_in_circuit1_temperature': [{ heat: '33.1', dhw: '31.5', defrost: '31.9', idle: '30.2' }[s], '°C'],
   'sensor.luxtronik2_flow_in_circuit1_target_temperature': ['33.5', '°C'],
   'sensor.luxtronik2_flow_in_circuit2_temperature': ['5.0', '°C'], 'sensor.luxtronik2_flow_in_circuit2_target_temperature': ['0.0', '°C'],
-  'sensor.luxtronik2_room_thermostat_temperature': ['21.4', '°C'], 'sensor.luxtronik2_room_thermostat_temperature_target': ['21.5', '°C'],
+  'sensor.luxtronik2_room_thermostat_temperature': { state: '21.4', attributes: { unit_of_measurement: '°C', state_class: 'measurement' } }, 'sensor.luxtronik2_room_thermostat_temperature_target': ['21.5', '°C'],
   'sensor.luxtronik2_hot_gas_temperature': [{ heat: '68.2', dhw: '81.5', defrost: '44.0', idle: '24.1' }[s], '°C'],
   'sensor.luxtronik2_suction_compressor_temperature': [{ heat: '5.9', dhw: '6.6', defrost: '2.0', idle: '9.1' }[s], '°C'],
   'sensor.luxtronik2_overheating_temperature': [{ heat: '5.2', dhw: '5.8', defrost: '3.1', idle: '0.0' }[s], 'K'],
@@ -665,9 +721,11 @@ const setups = [
     states: luxtronikStates,
     registry: Object.fromEntries(Object.entries(luxtronikReg).map(([id, tk]) => [id, { platform: 'luxtronik2', translation_key: tk }])),
     config: {
-      preset: 'luxtronik', title: 'Alpha Innotec WWC', source_type: 'water',
-      tiles: ['cop_heating:total', 'cop_dhw:total', 'energy_heating:total', 'heat:total', 'hours:total', 'spread'],
+      preset: 'luxtronik', title: 'Alpha Innotec WWC', source_type: 'water', design_outdoor_temperature: -14,
+      tiles: ['cop_heating:total', 'cop_dhw:total', 'energy_heating:total', 'heat:total', 'hours:total', 'spread', 'building_loss', 'building_limit', 'building_load'],
     },
+    // A simulated heating season for the energy signature of the building (#427).
+    building: { heat: 'sensor.luxtronik2_heat_amount_heating', outdoor: 'sensor.luxtronik2_outdoor_temperature', room: 'sensor.luxtronik2_room_thermostat_temperature' },
   },
   {
     name: 'Wolf CHA (wolf_smartset)', sub: 'wolf_smartset integration, German entity ids found by translation key, buffer from the header sensor',
@@ -1059,6 +1117,251 @@ setups.push({
     devices: { 'device-demo-pointt': { manufacturer } }, drawing,
     config: { preset: 'bosch_buderus_heating', title: 'Home Comfort', power_sources: 'manual', tiles: ['energy:total', 'heat:total', 'starts:total'] },
   });
+});
+
+// Stiebel Eltron LWZ / Tecalor THZ on the serial interface (integration thz), resolved via translation_key: the keys of the integration
+// in the German default id style, synthetic values. One pump in front of the diverter valve, no buffer, the hot-water sensor low in
+// the tank. The heat stage control reads 2 (heat pump) while the compressor runs; hot water shows booster stage 1 (3).
+const thzIds = {
+  sensor: {
+    outside_temp: 'aussentemperatur', flow_temp: 'vorlauftemperatur', return_temp: 'rucklauftemperatur', dhw_temp: 'warmwassertemperatur',
+    dhw_set_temp: 'warmwasser_solltemperatur', heat_temp: 'heizkreis_isttemperatur', heat_set_temp: 'heizkreis_solltemperatur',
+    inside_temp_rc: 'raumtemperatur_fernbedienung', room_set_temp: 'raum_solltemperatur', rel_humidity: 'relative_luftfeuchte',
+    actual_power_pel: 'elektrische_leistung', actual_power_qc: 'thermische_leistung', flow_rate: 'volumenstrom', pressure_hc: 'heizkreisdruck',
+    hotgas_temp: 'heissgastemperatur', evaporator_temp: 'verdampfertemperatur', condenser_temp: 'verflussigertemperatur',
+    pressure_hd: 'hochdruck', pressure_nd: 'niederdruck', heating_rel_power: 'heizung_relative_leistung',
+    main_ventilator_speed: 'hauptventilator_drehzahl', heat_stage_control_modul: 'heizstufensteuerung', dhw_op_mode: 'warmwasser_betriebsmodus',
+    daily_cop_hc: 'taglicher_cop_heizung', daily_cop_dhw: 'taglicher_cop_warmwasser', daily_cop_total: 'cop_tag_gesamt', lifetime_cop_total: 'cop_lebensdauer_gesamt',
+    electr_hc_day: 'strom_heizen_tag', electr_hc_total: 'strom_heizen_gesamt', electr_dhw_day: 'strom_warmwasser_tag', electr_dhw_total: 'strom_warmwasser_gesamt',
+    heat_hc_day: 'warme_heizen_tag', heat_hc_total: 'warme_heizen_gesamt', heat_dhw_day: 'warme_warmwasser_tag', heat_dhw_total: 'warme_warmwasser_gesamt',
+    compressor_runtime_heating: 'verdichter_laufzeit_heizen', compressor_runtime_dhw: 'verdichter_laufzeit_warmwasser', fault_status: 'fehlerstatus',
+  },
+  binary_sensor: {
+    compressor: 'verdichter', defrost: 'abtauen', heating_dhw: 'warmwasserbereitung', heating_circuit_pump: 'heizkreispumpe', booster_hc: 'zusatzheizung_hk',
+    evu_release: 'evu_freigabe',
+  },
+  number: { low_end_hc1: 'heizkurve_fusspunkt_hk1' },
+  select: { op_mode: 'betriebsart' },
+  water_heater: { dhw: 'warmwasser' },
+  climate: { heating_circuit: 'heizkreis' },
+};
+const thzId = (domain, tk) => `${domain}.thz_${thzIds[domain][tk]}`;
+const thzStates = (s) => {
+  const pick = (v) => v[s];
+  const sensor = (tk, state, unit) => [thzId('sensor', tk), unit ? [state, unit] : state];
+  const counter = (tk, state, unit) => [thzId('sensor', tk), { state, attributes: { unit_of_measurement: unit, state_class: 'total_increasing' } }];
+  const binary = (tk, on) => [thzId('binary_sensor', tk), on ? 'on' : 'off'];
+  return Object.fromEntries([
+    sensor('outside_temp', '4.1', '°C'),
+    sensor('flow_temp', pick({ heat: '34.2', dhw: '51.8', defrost: '23.9', idle: '29.0' }), '°C'),
+    sensor('return_temp', pick({ heat: '30.1', dhw: '46.5', defrost: '25.8', idle: '28.6' }), '°C'),
+    sensor('dhw_temp', pick({ heat: '46.0', dhw: '47.5', defrost: '45.8', idle: '45.6' }), '°C'), sensor('dhw_set_temp', '48.0', '°C'),
+    sensor('heat_temp', pick({ heat: '33.0', dhw: '30.5', defrost: '27.0', idle: '28.4' }), '°C'), sensor('heat_set_temp', '32.5', '°C'),
+    sensor('inside_temp_rc', '21.6', '°C'), sensor('room_set_temp', '21.0', '°C'), sensor('rel_humidity', '48.0', '%'),
+    sensor('actual_power_pel', pick({ heat: '1150', dhw: '1600', defrost: '900', idle: '0' }), 'W'),
+    sensor('actual_power_qc', pick({ heat: '4300', dhw: '4100', defrost: '0', idle: '0' }), 'W'),
+    sensor('flow_rate', pick({ heat: '15.0', dhw: '14.2', defrost: '14.8', idle: '0.0' }), 'l/min'), sensor('pressure_hc', '1.7', 'bar'),
+    sensor('hotgas_temp', pick({ heat: '66.0', dhw: '82.0', defrost: '40.0', idle: '24.0' }), '°C'),
+    sensor('evaporator_temp', pick({ heat: '-2.0', dhw: '-1.5', defrost: '3.0', idle: '4.0' }), '°C'),
+    sensor('condenser_temp', pick({ heat: '36.0', dhw: '53.5', defrost: '20.0', idle: '28.0' }), '°C'),
+    sensor('pressure_hd', pick({ heat: '18.2', dhw: '26.8', defrost: '12.4', idle: '11.0' }), 'bar'), sensor('pressure_nd', pick({ heat: '5.4', dhw: '5.2', defrost: '4.1', idle: '9.8' }), 'bar'),
+    sensor('heating_rel_power', pick({ heat: '38', dhw: '45', defrost: '40', idle: '-3' }), '%'),
+    sensor('main_ventilator_speed', pick({ heat: '38', dhw: '42', defrost: '0', idle: '0' }), 'Hz'),
+    sensor('heat_stage_control_modul', pick({ heat: '2.0', dhw: '3.0', defrost: '2.0', idle: '0.0' })), sensor('dhw_op_mode', 'setback'),
+    sensor('daily_cop_hc', '5.37'), sensor('daily_cop_dhw', '2.18'), sensor('daily_cop_total', '3.6'), sensor('lifetime_cop_total', '3.5'),
+    counter('electr_hc_day', '5120', 'Wh'), counter('electr_hc_total', '9120', 'kWh'), counter('electr_dhw_day', '1840', 'Wh'), counter('electr_dhw_total', '2480', 'kWh'),
+    counter('heat_hc_day', '19800', 'Wh'), counter('heat_hc_total', '33950', 'kWh'), counter('heat_dhw_day', '5100', 'Wh'), counter('heat_dhw_total', '6900', 'kWh'),
+    sensor('compressor_runtime_heating', '14210', 'h'), sensor('compressor_runtime_dhw', '3120', 'h'), sensor('fault_status', s === 'idle' ? 'fault' : 'ok'),
+    binary('compressor', s !== 'idle'), binary('defrost', s === 'defrost'), binary('heating_dhw', s === 'dhw'), binary('heating_circuit_pump', s === 'heat' || s === 'defrost'),
+    binary('booster_hc', s === 'dhw'), binary('evu_release', false),
+    [thzId('number', 'low_end_hc1'), { state: '3.0', attributes: { unit_of_measurement: 'K', min: 0, max: 20, step: 0.5 } }],
+    [thzId('select', 'op_mode'), { state: s === 'idle' ? 'setback' : 'automatic', attributes: { friendly_name: 'Betriebsart', options: ['standby', 'automatic', 'daymode', 'setback', 'dhwmode', 'manual', 'emergency'] } }],
+    [thzId('water_heater', 'dhw'), { state: 'performance', attributes: { current_temperature: 46, temperature: 48, friendly_name: 'Warmwasser' } }],
+    [thzId('climate', 'heating_circuit'), { state: 'heat', attributes: { current_temperature: 21.6, temperature: 21, friendly_name: 'Heizkreis' } }],
+  ]);
+};
+setups.push({
+  name: 'Stiebel Eltron LWZ / Tecalor THZ', sub: 'THZ integration (serial interface), German entity ids found by translation key, integral unit with one pump, booster stage during hot water, synthetic data',
+  states: thzStates,
+  registry: Object.fromEntries(Object.entries(thzIds).flatMap(([domain, tks]) => Object.keys(tks).map((tk) => [thzId(domain, tk), { platform: 'thz', translation_key: tk }]))),
+  config: {
+    preset: 'thz', title: 'LWZ', buffer: false,
+    tiles: ['cop_heating:today', 'cop_dhw:today', 'energy_heating:today', 'energy_dhw:today', 'heat_heating:total', 'hc_pressure'],
+  },
+});
+
+// NIBE F470 (#253): exhaust air heat pump with the condenser in the water jacket of the tank. Ids of the integration, synthetic values.
+const nibeStates = (s) => {
+  const v = (heat, dhw, defrost, idle) => ({ heat, dhw, defrost, idle }[s]);
+  return {
+    'sensor.prio_43086': v('HEAT', 'HOT WATER', 'HEAT', 'OFF'), 'sensor.compressor_state_ep14_43427': s === 'idle' ? 'STOPPED' : 'RUNNING',
+    'sensor.supply_pump_state_ep14_43431': 'ON', 'sensor.bt1_outdoor_temperature_40004': ['1.8', '°C'],
+    'sensor.bt2_supply_temp_s1_40008': [v('30.4', '28.6', '29.1', '26.0'), '°C'], 'sensor.eb100_ep14_bt3_return_temp_40012': [v('26.2', '25.9', '25.8', '24.8'), '°C'],
+    'sensor.bt7_hw_top_40013': [v('54.4', '51.8', '54.0', '53.2'), '°C'], 'sensor.bt6_hw_load_40014': [v('45.7', '42.9', '45.1', '44.6'), '°C'],
+    'sensor.eb100_bt16_evaporator_temp_40020': [v('0.6', '1.1', '4.8', '14.2'), '°C'], 'sensor.bt20_exhaust_air_temp_1_40025': ['22.5', '°C'],
+    'sensor.bt21_vented_air_temp_1_40026': [v('2.4', '2.9', '9.5', '20.1'), '°C'], 'sensor.bt50_room_temp_s1_40033': ['21.6', '°C'],
+    'sensor.calc_supply_s1_43009': ['31.0', '°C'], 'sensor.int_el_add_power_43084': [v('0.0', '2.0', '0.0', '0.0'), 'kW'],
+    'sensor.alarm_45001': v('0', '0', '183', '162'), 'select.holiday_activated_48043': 'INACTIVE',
+  };
+};
+setups.push({
+  name: 'NIBE F470', sub: 'NIBE Heat Pump: exhaust air as the source, condenser in the storage, no water line from the heat pump',
+  states: nibeStates,
+  registry: Object.fromEntries(Object.keys(nibeStates('heat')).map((id) => [id, { platform: 'nibe_heatpump', device_id: 'device-demo-nibe' }])),
+  devices: { 'device-demo-nibe': { manufacturer: 'NIBE Energy Systems', model: 'F470 R 3x400V', name: 'F470' } },
+  config: { preset: 'nibe', title: 'NIBE F470', hc_type: 'underfloor', power_sources: 'manual' },
+});
+// #316: a combined storage whose hot-water zone takes 30 % of the tank (the installation of #302), and the largest share, 55 %.
+setups.push({
+  name: 'Combined storage, 30 % hot water', sub: 'no preset: layered tank with a small hot-water zone (storage_dhw_share: 30), solar thermal',
+  states: combinedStates, config: { ...combinedSetup.config, storage_dhw_share: 30 },
+});
+setups.push({
+  name: 'Combined storage, 55 % hot water, rods', sub: 'no preset: layered tank with a large hot-water zone (storage_dhw_share: 55) and heater rods',
+  states: (s) => ({ ...combinedStates(s), 'binary_sensor.cs_rod_top': s === 'dhw' ? 'on' : 'off', 'binary_sensor.cs_rod': 'off' }),
+  config: { ...combinedSetup.config, storage_dhw_share: 55, entities: { ...combinedSetup.config.entities, dhw_heater_top: 'binary_sensor.cs_rod_top', buffer_heater: 'binary_sensor.cs_rod' } },
+});
+
+// Comparison of heating runs (#482): a long run in the night with one defrost, then two short runs in the morning. Tap a run in the
+// timeline, then "Compare". The history is the setup's own; the drawing follows the scenarios as in the other demos.
+const runCompareStates = (s) => ({
+  'sensor.rc_mode': { heat: 'Heating', dhw: 'Hot water', defrost: 'Defrost', idle: 'Standby' }[s],
+  'binary_sensor.rc_compressor': s === 'idle' ? 'off' : 'on', 'binary_sensor.rc_defrost': s === 'defrost' ? 'on' : 'off',
+  'sensor.rc_flow': [{ heat: '35.5', dhw: '50', defrost: '24', idle: '29' }[s], '°C'],
+  'sensor.rc_return': [{ heat: '31', dhw: '45', defrost: '27', idle: '28.5' }[s], '°C'],
+  'sensor.rc_power': [{ heat: '1450', dhw: '2000', defrost: '900', idle: '0' }[s], 'W'],
+  'sensor.rc_outdoor': ['3.5', '°C'], 'sensor.rc_dhw': ['48', '°C'],
+});
+setups.push({
+  name: 'Heating runs compared', sub: 'manual mapping: a long run and two short runs in the timeline; select a run and compare it (#482)',
+  states: runCompareStates,
+  history: {
+    'sensor.rc_mode': [[24, 'Standby'], [21, 'Heating'], [17, 'Defrost'], [16.9, 'Heating'], [15, 'Standby'], [10, 'Heating'], [9.5, 'Standby'], [6, 'Heating'], [5.6, 'Standby']],
+    'binary_sensor.rc_compressor': [[24, 'off'], [21, 'on'], [15, 'off'], [10, 'on'], [9.5, 'off'], [6, 'on'], [5.6, 'off']],
+    'binary_sensor.rc_defrost': [[24, 'off'], [17, 'on'], [16.9, 'off']],
+    'sensor.rc_flow': [[24, '29'], [21, '34.5'], [17, '24'], [16.9, '34.5'], [15, '30'], [10, '38'], [9.5, '30'], [6, '39.5'], [5.6, '30']],
+    'sensor.rc_return': [[24, '28.5'], [21, '30.5'], [17, '27'], [16.9, '30.5'], [15, '29'], [10, '33'], [9.5, '29.5'], [6, '34'], [5.6, '29.5']],
+    'sensor.rc_power': [[24, '0'], [21, '1250'], [17, '900'], [16.9, '1250'], [15, '0'], [10, '1900'], [9.5, '0'], [6, '2150'], [5.6, '0']],
+    'sensor.rc_outdoor': [[24, '6'], [21, '4.5'], [18, '3'], [15, '5'], [10, '1.5'], [8, '0.5'], [6, '-0.5']],
+  },
+  config: {
+    title: 'Heating runs', timeline: true,
+    entities: {
+      mode: 'sensor.rc_mode', compressor: 'binary_sensor.rc_compressor', defrost: 'binary_sensor.rc_defrost', flow: 'sensor.rc_flow',
+      return: 'sensor.rc_return', power: 'sensor.rc_power', outdoor: 'sensor.rc_outdoor', dhw_top: 'sensor.rc_dhw',
+    },
+    mode_map: { Heating: 'heating', 'Hot water': 'dhw', Defrost: 'defrost', Standby: 'idle' },
+  },
+});
+
+// #173: a cascade of two outdoor units, the second one feeding the parallel buffer directly (units[].target: buffer), as on the
+// aroTHERM cascade of the report: unit 1 charges the tank through the diverter valve, unit 2 only heats the buffer. Synthetic values.
+const cascadeStates = (s) => {
+  const v = (heat, dhw, defrost, idle) => ({ heat, dhw, defrost, idle }[s]);
+  return {
+    'sensor.cc_mode': v('Heating', 'Hot water', 'Defrost', 'Standby'),
+    'sensor.cc_unit1_power': [v('2150', '2650', '180', '0'), 'W'], 'sensor.cc_unit1_heat': [v('7.4', '6.3', '0', '0'), 'kW'],
+    'sensor.cc_unit2_power': [v('1370', '1420', '1390', '0'), 'W'], 'sensor.cc_unit2_heat': [v('4.6', '4.7', '4.6', '0'), 'kW'],
+    'sensor.cc_flow': [v('37.2', '52.4', '24.1', '28.0'), '°C'], 'sensor.cc_return': [v('31.6', '46.3', '29.4', '27.5'), '°C'],
+    'sensor.cc_volume': [v('1180', '1150', '1100', '0'), 'l/h'], 'binary_sensor.cc_valve': s === 'dhw' ? 'on' : 'off',
+    'sensor.cc_dhw': [v('48.0', '45.5', '48.0', '48.5'), '°C'], 'sensor.cc_buf_top': [v('38.4', '37.9', '37.1', '33.0'), '°C'],
+    'sensor.cc_buf_bottom': [v('31.0', '31.4', '30.8', '29.6'), '°C'], 'sensor.cc_hc_flow': [v('35.8', '35.4', '35.1', '30.2'), '°C'],
+    'binary_sensor.cc_hc_pump': s === 'idle' ? 'off' : 'on', 'sensor.cc_outdoor': ['-2.4', '°C'], 'binary_sensor.cc_defrost': s === 'defrost' ? 'on' : 'off',
+    // Unit 2's own entities: its mode (also its defrost signal), fan, air inlet and the temperatures of its pipes.
+    'sensor.cc_unit2_mode': v('heating', 'heating', 'heating', 'off'), 'sensor.cc_unit2_fan': [v('540', '560', '550', '0'), 'rpm'],
+    'sensor.cc_unit2_air': ['-2.1', '°C'], 'sensor.cc_unit2_flow': [v('39.0', '39.4', '38.8', '30.0'), '°C'], 'sensor.cc_unit2_return': [v('33.1', '33.5', '33.0', '29.8'), '°C'],
+  };
+};
+setups.push({
+  name: 'Cascade, second unit at the buffer', sub: 'manual mapping: two outdoor units, unit 1 behind the diverter valve, unit 2 straight into the parallel buffer (units[].target: buffer)',
+  states: cascadeStates,
+  config: {
+    title: 'Cascade', hc_type: 'underfloor', run_signal: 'units',
+    entities: {
+      mode: 'sensor.cc_mode', flow: 'sensor.cc_flow', return: 'sensor.cc_return', volume: 'sensor.cc_volume', valve: 'binary_sensor.cc_valve',
+      dhw_top: 'sensor.cc_dhw', buffer_top: 'sensor.cc_buf_top', buffer_bottom: 'sensor.cc_buf_bottom', hc_flow: 'sensor.cc_hc_flow',
+      hc_pump: 'binary_sensor.cc_hc_pump', outdoor: 'sensor.cc_outdoor', power: ['sensor.cc_unit1_power', 'sensor.cc_unit2_power'],
+    },
+    // Each unit has its own defrost (#173): in the defrost scenario unit 1 defrosts while unit 2 keeps heating the buffer.
+    units: [
+      { name: 'Unit 1', power: 'sensor.cc_unit1_power', heat: 'sensor.cc_unit1_heat', heat_max_age: 0, defrost: 'binary_sensor.cc_defrost' },
+      { name: 'Unit 2', power: 'sensor.cc_unit2_power', heat: 'sensor.cc_unit2_heat', heat_max_age: 0, target: 'buffer', defrost: 'sensor.cc_unit2_mode',
+        mode: 'sensor.cc_unit2_mode', fan_speed: 'sensor.cc_unit2_fan', source_in: 'sensor.cc_unit2_air', flow: 'sensor.cc_unit2_flow', return: 'sensor.cc_unit2_return' },
+    ],
+    mode_map: { Heating: 'heating', 'Hot water': 'dhw', Defrost: 'defrost', Standby: 'idle' },
+  },
+});
+
+// Air heat pump and gas boiler in parallel through a hydraulic separator (#493 part 2), modelled on a field installation:
+// 15 kW outdoor unit, wall-hung boiler, switch points for the boiler and the heat pump. The scenarios stand for both generators,
+// the boiler alone (below the alternative point), the heat pump alone and standby.
+const separatorStates = (s) => {
+  const v = (both, boiler, hp, idle) => ({ heat: both, dhw: boiler, defrost: hp, idle }[s]);
+  return {
+    'sensor.sep_mode': v('Heating', 'Heating', 'Heating', 'Standby'),
+    'binary_sensor.sep_compressor': v('on', 'off', 'on', 'off'),
+    'sensor.sep_power': [v('3100', '12', '2400', '9'), 'W'],
+    'sensor.sep_flow': [v('41.5', '30.2', '38.4', '27.0'), '°C'], 'sensor.sep_return': [v('34.8', '31.0', '32.1', '26.6'), '°C'],
+    'sensor.sep_volume': [v('1450', '0', '1400', '0'), 'l/h'], 'sensor.sep_valve': 'Room',
+    'binary_sensor.sep_boiler': v('on', 'on', 'off', 'off'),
+    'sensor.sep_boiler_power': [v('6.5', '11.8', '0', '0'), 'kW'], 'sensor.sep_boiler_flow': [v('52.0', '55.5', '33.0', '27.5'), '°C'],
+    'sensor.sep_dhw': ['49.5', '°C'], 'sensor.sep_hc_flow': [v('43.0', '50.5', '37.6', '28.4'), '°C'],
+    'binary_sensor.sep_hc_pump': v('on', 'on', 'on', 'off'), 'binary_sensor.sep_dhw_pump': 'off', 'binary_sensor.sep_circulation': v('on', 'off', 'off', 'off'),
+    'sensor.sep_outdoor': [v('-7.5', '-17.0', '3.5', '9.0'), '°C'],
+  };
+};
+setups.push({
+  name: 'Heat pump and boiler through a hydraulic separator', sub: 'manual mapping: air heat pump and gas boiler in parallel, separator, switch points (bivalence and alternative point)',
+  states: separatorStates,
+  scenarioLabels: { heat: 'Both generators', dhw: 'Boiler only', defrost: 'Heat pump only', idle: 'Standby' },
+  config: {
+    title: 'aroTHERM pro + ecoTEC plus', unit_style: 'vaillant_pro', hc_type: 'radiator',
+    hydraulic_separator: true, bivalence_heating: -5, bivalence_dhw: 0, alternative_point: -15,
+    dhw_pump: true, hc_pump_name: 'MA1', dhw_pump_name: 'UV1', circulation_pump_name: 'MA2',
+    texts: { en: { heat_pump: 'aroTHERM pro', boiler: 'ecoTEC plus' } },
+    entities: {
+      mode: 'sensor.sep_mode', compressor: 'binary_sensor.sep_compressor', power: 'sensor.sep_power', flow: 'sensor.sep_flow', return: 'sensor.sep_return',
+      volume: 'sensor.sep_volume', valve: 'sensor.sep_valve', boiler_state: 'binary_sensor.sep_boiler', boiler_power: 'sensor.sep_boiler_power',
+      boiler_flow: 'sensor.sep_boiler_flow', dhw_top: 'sensor.sep_dhw', hc_flow: 'sensor.sep_hc_flow', hc_pump: 'binary_sensor.sep_hc_pump',
+      dhw_pump_state: 'binary_sensor.sep_dhw_pump', circulation: 'binary_sensor.sep_circulation', outdoor: 'sensor.sep_outdoor',
+    },
+    mode_map: { Heating: 'heating', 'Hot water': 'dhw', Standby: 'idle' },
+    valve_map: { Tank: 'dhw', Room: 'heating' },
+  },
+});
+
+// #392: one circuit with three further rooms, one row per floor below the circuit. The first two rooms are entries with a name, the
+// attic a plain entity id that takes its friendly name. Synthetic values.
+const floorsStates = (s) => {
+  const v = (heat, dhw, defrost, idle) => ({ heat, dhw, defrost, idle }[s]);
+  return {
+    'sensor.fl_mode': v('Heating', 'Hot water', 'Defrost', 'Standby'), 'binary_sensor.fl_compressor': s === 'idle' || s === 'defrost' ? 'off' : 'on',
+    'sensor.fl_power': [v('1240', '1610', '90', '6'), 'W'], 'sensor.fl_flow': [v('34.6', '51.8', '23.9', '27.4'), '°C'],
+    'sensor.fl_return': [v('29.8', '45.2', '28.6', '27.1'), '°C'], 'sensor.fl_volume': [v('960', '1010', '940', '0'), 'l/h'],
+    'binary_sensor.fl_valve': s === 'dhw' ? 'on' : 'off', 'sensor.fl_dhw': [v('49.0', '46.5', '49.0', '49.5'), '°C'],
+    'sensor.fl_hc_flow': [v('34.2', '33.8', '33.1', '28.9'), '°C'], 'binary_sensor.fl_hc_pump': s === 'idle' ? 'off' : 'on',
+    'sensor.fl_outdoor': ['1.8', '°C'], 'sensor.fl_room': ['21.3', '°C'], 'sensor.fl_room_target': ['21.5', '°C'], 'sensor.fl_room_rh': ['46', '%'],
+    'sensor.fl_ground': ['21.8', '°C'], 'sensor.fl_ground_rh': ['44', '%'], 'sensor.fl_first': ['20.9', '°C'], 'sensor.fl_first_rh': ['51', '%'],
+    'sensor.fl_attic': { state: '19.6', attributes: { unit_of_measurement: '°C', device_class: 'temperature', friendly_name: 'Attic' } },
+  };
+};
+setups.push({
+  name: 'One circuit, three floors', sub: 'manual mapping: one underfloor circuit with its room, and a temperature row per floor below it (rooms, #392)',
+  states: floorsStates,
+  config: {
+    title: 'Three floors', hc_type: 'underfloor', hc_name: 'Living room',
+    entities: {
+      mode: 'sensor.fl_mode', compressor: 'binary_sensor.fl_compressor', power: 'sensor.fl_power', flow: 'sensor.fl_flow', return: 'sensor.fl_return',
+      volume: 'sensor.fl_volume', valve: 'binary_sensor.fl_valve', dhw_top: 'sensor.fl_dhw', hc_flow: 'sensor.fl_hc_flow', hc_pump: 'binary_sensor.fl_hc_pump',
+      outdoor: 'sensor.fl_outdoor', room: 'sensor.fl_room', room_target: 'sensor.fl_room_target', room_humidity: 'sensor.fl_room_rh',
+    },
+    rooms: [
+      { name: 'Ground floor', temperature: 'sensor.fl_ground', humidity: 'sensor.fl_ground_rh' },
+      { name: 'First floor', temperature: 'sensor.fl_first', humidity: 'sensor.fl_first_rh' },
+      'sensor.fl_attic',
+    ],
+    mode_map: { Heating: 'heating', 'Hot water': 'dhw', Defrost: 'defrost', Standby: 'idle' },
+  },
 });
 
 const exhaustHpManifoldStates = (s) => ({

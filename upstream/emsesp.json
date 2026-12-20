@@ -1,9 +1,9 @@
 {
   "preset": "emsesp",
   "reviewed": {
-    "date": "2026-11-22",
-    "version": "v3.9.1",
-    "note": "dev to 29d6bc7 checked (#469): EEBUS power limit entities (boiler, new), Simplified Chinese texts, wwDiffTemp as a relative temperature, a write fix for #3456, RC30_N thermostat fix, a settings backup in emsdevice.cpp. No entity the preset maps changed."
+    "date": "2026-12-13",
+    "at": "2026-12-13T08:40:59Z",
+    "version": "v3.9.1"
   },
   "unmapped": {
     "hc_return": "EMS-ESP reports per circuit the flow temperature of the mixer module (MM100) and the thermostat values, no return."

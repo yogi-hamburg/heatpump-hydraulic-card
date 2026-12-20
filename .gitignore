@@ -1,6 +1,8 @@
 # generated local preview with the script inlined
 test/preview.html
 node_modules/
+# minified release asset (npm run build:release)
+build/
 topology-sheet/
 playwright-report/
 test-results/

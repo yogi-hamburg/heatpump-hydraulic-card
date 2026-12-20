@@ -1,9 +1,10 @@
 {
   "preset": "espaltherma",
   "reviewed": {
-    "date": "2026-11-22",
+    "date": "2026-12-02",
+    "at": "2026-12-02T11:33:53Z",
     "version": null,
-    "note": "beta to 313288b checked (#470): only the address of the board page in the Home Assistant discovery; entities unchanged."
+    "note": "Hybrid: the boiler water pressure as a new bar sensor (ead59ba), HT hydrobox definition (3c1c8e6); additions only, the labels of the preset are unchanged (#538)."
   },
   "unmapped": {
     "hc_flow": "ESPAltherma reports the leaving water of the heat pump, no flow per circuit.",

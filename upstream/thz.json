@@ -1,9 +1,10 @@
 {
   "preset": "thz",
   "reviewed": {
-    "date": "2026-11-11",
-    "version": "0.7.2-beta.1",
-    "note": "Built from the register maps (translation keys per firmware 2.06 to 7.59), entity_translations.py, value_maps.py and strings.json."
+    "date": "2026-12-08",
+    "at": "2026-12-08T10:37:20Z",
+    "version": "v0.7.2",
+    "note": "v0.7.2: the second flow rate (sFlowRate) gets its own translation key flow_rate_sensor and is disabled by default; `flow_rate` (pxxFB flowRate) is now unique, which the preset already reads. Firmware 7.59 drops sFlowRate and sComprRelPower; party time read-only; recommendation sensor (#594). The preset is built from the register maps (translation keys per firmware 2.06 to 7.59), entity_translations.py, value_maps.py and strings.json."
   },
   "unmapped": {
     "buffer_top": "The integral units have no buffer temperature in their read map.",

@@ -1,0 +1,31 @@
+{
+  "preset": "lg_thermav",
+  "reviewed": {
+    "date": "2026-12-06",
+    "version": "v1.1.1",
+    "note": "Built from ha-lg-thermav-modbus main at 2bee3ce (1.3.0b3): entity names from sensor.py, binary_sensor.py, number.py, select.py and switch.py (fixed English names, has_entity_name, no translation keys), the entity table of README.md and ENERGY_STATE_LABELS in const.py; checked against the entity ids in the report of #525."
+  },
+  "unmapped": {
+    "power": "The integration reads no electrical power.",
+    "source_in": "The temperatures before and after the evaporator are refrigerant temperatures, not the air inlet.",
+    "hours": "No operating hours register.",
+    "starts_total": "No compressor start counter.",
+    "energy_total": "No energy counter.",
+    "hc_pump": "The mixing pump and the external water pump serve circuits that depend on the installation."
+  },
+  "sources": [
+    {
+      "repo": "cjungde/ha-lg-thermav-modbus",
+      "branch": "main",
+      "paths": [
+        "custom_components/lg_thermav_r290/sensor.py",
+        "custom_components/lg_thermav_r290/binary_sensor.py",
+        "custom_components/lg_thermav_r290/number.py",
+        "custom_components/lg_thermav_r290/select.py",
+        "custom_components/lg_thermav_r290/switch.py",
+        "custom_components/lg_thermav_r290/const.py",
+        "README.md"
+      ]
+    }
+  ]
+}

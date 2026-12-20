@@ -1,0 +1,1 @@
+- "Pumps that do not exist" also recognises a pump hidden by the one entity its preset maps, e.g. `circulation: null` on Lambda (#693). "Automatic" storage names its source in the helper, so the chosen value is no longer cut off.

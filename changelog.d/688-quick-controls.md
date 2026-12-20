@@ -1,0 +1,1 @@
+- Quick controls in the editor (#688): a list in the card's order that you sort by dragging, a field to add one, and a name for each (for example "Silent" instead of the entity's long name). An empty name shows the name from Home Assistant; an entry keeps the keys the editor does not show. The controls of a preset are written to the configuration only once you change them.

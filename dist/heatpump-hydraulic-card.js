@@ -15643,6 +15643,7 @@ HeatpumpFlowCard.styles = `
   @container (min-width: 760px) {
     .layout-wide .body, .layout-wall .body { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(250px, 1fr); gap: 14px; align-items: start; }
     .layout-wide .stage, .layout-wall .stage { position: sticky; top: 12px; }
+    .layout-wide #svg, .layout-wall #svg { max-height: max(420px, calc(100dvh - 150px)); }
     .layout-wide .side > :first-child, .layout-wall .side > :first-child { margin-top: 0; }
   }
   /* layout: wall – large type for wall tablets; controls and the details toggle only show after a touch */

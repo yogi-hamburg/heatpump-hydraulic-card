@@ -12793,8 +12793,10 @@
     cWide.style.width = '900px'; await wait(30);
     const wideBody = cWide.shadowRoot.querySelector('.body');
     const wideStage = cWide.shadowRoot.querySelector('.stage');
-    check(getComputedStyle(wideBody).alignItems === 'start' && getComputedStyle(wideStage).position === 'sticky',
-      'layout: wide keeps schematic top-aligned and sticky so expanding details never pushes it down');
+    const wideSvg = cWide.shadowRoot.getElementById('svg');
+    check(getComputedStyle(wideBody).alignItems === 'start' && getComputedStyle(wideStage).position === 'sticky'
+      && wideSvg.getBoundingClientRect().height <= Math.max(420, window.innerHeight - 150) + 2,
+      'layout: wide keeps schematic top-aligned, sticky, and capped to viewport height');
     const wideStat = [...cWide.shadowRoot.querySelectorAll('#stats .stat')].find((el) => el.dataset.entity === 'sensor.wide_run_test');
     const wideParts = [...(wideStat?.querySelectorAll('.sv-main, .sv-sfx') || [])].map((el) => el.textContent);
     check(wideParts.length === 3 && wideParts[2] === 'COP 6.9' && wideStat.scrollWidth <= wideStat.clientWidth + 1,

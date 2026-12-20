@@ -3277,7 +3277,7 @@ const HFC_EDITOR = {
     brine_pressure_min: 'Brine pressure warning below', brine_pressure_crit: 'Brine pressure critical below', brine_pressure_max: 'Brine pressure warning above',
     hc_pressure_min: 'Heating pressure warning below', hc_pressure_crit: 'Heating pressure critical below', hc_pressure_max: 'Heating pressure warning above',
     sec_hp: 'Heat pump', sec_exhaust_hp: 'Exhaust air heat pump', sec_boiler: 'Boiler / second heat generator', sec_storage: 'Storage', sec_hc: 'Heating circuit & house', sec_power: 'Power sources', sec_stats: 'Statistics',
-    hp_name: 'Heat pump box label', exhaust_hp_name: 'Exhaust air heat pump label', indoor_unit: 'Indoor unit enclosure label',
+    hp_name: 'Heat pump box label', exhaust_hp_name: 'Exhaust air heat pump label', indoor_unit: 'Indoor unit enclosure label', indoor_unit_help: 'Draws a subtle frame around the indoor components (e.g. VVM320E) and centers the grid feed above it.', tank_label: 'Combined storage heading', tank_label_help: 'Optional heading above a combined storage tank; leave empty to hide.', show_tank_label: 'Show combined storage heading', heater_position_help: 'On common supply pipe places the electric heater before the 3-way diverter valve.', manifolds: 'Floor heating manifolds (up to 5)', manifolds_help: 'Replaces the right-side circuit rows with 1 to 5 floor-heating manifold blocks.', manifolds_title: 'Manifold name', manifolds_temp: 'Room temperature / climate entities', manifolds_valves: 'Valve entities (binary, % or climate)', dhw_valve_help: 'Dedicated 3-way DHW diverter valve (e.g. NIBE QN10); overrides operating mode for tank routing and timeline.', circulation_trigger_help: 'Button, script or switch triggered when tapping the circulation label in the schematic.', heater_power_help: 'Electrical heater power (kW or W): shows kW below the heater and grades its glow across 3 load stages.', heater_blocked_help: 'Utility lock state (binary, > 0, or text such as add/blocking): draws a red lock slash across the heater.', charge_pump_help: 'Charge pump speed (%) on the indoor return collector; scales impeller and charging-loop animation speed.', status_cooling_help: 'Cooling status indicator: shows the cooling badge on the heating supply and marks cooling in the timeline.',
     heater_position: 'Auxiliary heater position', heater_pos_inline: 'Inside heat pump (default)', heater_pos_supply: 'On common supply upstream of valve',
     heater_power: 'Auxiliary heater power (kW or W)',
     heater_blocked: 'Auxiliary heater blocked / utility lock (on/off, text or > 0)',
@@ -3474,7 +3474,7 @@ const HFC_EDITOR = {
     brine_pressure_min: 'Soledruck Warnung unter', brine_pressure_crit: 'Soledruck kritisch unter', brine_pressure_max: 'Soledruck Warnung über',
     hc_pressure_min: 'Heizungsdruck Warnung unter', hc_pressure_crit: 'Heizungsdruck kritisch unter', hc_pressure_max: 'Heizungsdruck Warnung über',
     sec_hp: 'Wärmepumpe', sec_exhaust_hp: 'Abluft-Wärmepumpe', sec_boiler: 'Heizkessel / zweiter Wärmeerzeuger', sec_storage: 'Speicher', sec_hc: 'Heizkreis & Haus', sec_power: 'Stromquellen', sec_stats: 'Kennzahlen',
-    hp_name: 'Beschriftung Wärmepumpe', exhaust_hp_name: 'Beschriftung Abluft-Wärmepumpe', indoor_unit: 'Beschriftung Inneneinheit',
+    hp_name: 'Beschriftung Wärmepumpe', exhaust_hp_name: 'Beschriftung Abluft-Wärmepumpe', indoor_unit: 'Beschriftung Inneneinheit', indoor_unit_help: 'Zeichnet einen dezenten Rahmen um die Inneneinheit (z. B. VVM320E) und zentriert die Netzzuführung darüber.', tank_label: 'Überschrift Kombispeicher', tank_label_help: 'Optionale Überschrift über dem Kombispeicher; leer lassen zum Ausblenden.', show_tank_label: 'Überschrift über Kombispeicher anzeigen', heater_position_help: 'Im gemeinsamen Vorlauf platziert den Heizstab vor dem 3-Wege-Umschaltventil.', manifolds: 'Heizkreisverteiler (bis zu 5)', manifolds_help: 'Ersetzt die Standard-Heizkreise rechts durch 1 bis 5 Fußbodenheizungs-Verteilerblöcke.', manifolds_title: 'Name des Verteilers', manifolds_temp: 'Raumtemperatur- / Klima-Entitäten', manifolds_valves: 'Ventil-Entitäten (binär, % oder Klima)', dhw_valve_help: 'Separates 3-Wege-Warmwasserventil (z. B. NIBE QN10); hat Vorrang vor der Betriebsart für Speicherweg und Zeitleiste.', circulation_trigger_help: 'Taste, Skript oder Schalter, der beim Klick auf das Zirkulations-Label im Schema ausgelöst wird.', heater_power_help: 'Elektrische Heizstab-Leistung (kW oder W): zeigt kW am Symbol und stuft die Farbe in 3 Laststufen ab.', heater_blocked_help: 'EVU-Sperrzustand (binär, > 0 oder Text wie add/blocking): zeichnet eine rote Sperrlinie durch den Heizstab.', charge_pump_help: 'Drehzahl der Ladepumpe (%) im Rücklauf der Inneneinheit; skaliert Pumpen- und Flussgeschwindigkeit.', status_cooling_help: 'Kühlbetrieb-Status: zeigt das Kühlsymbol am Heizkreis-Vorlauf und markiert Kühlphasen in der Zeitleiste.',
     heater_position: 'Position Zusatzheizung', heater_pos_inline: 'In der Wärmepumpe (Standard)', heater_pos_supply: 'Im gemeinsamen Vorlauf vor dem Umschaltventil',
     heater_power: 'Leistung Zusatzheizung / Heizstab (kW oder W)',
     heater_blocked: 'Zusatzheizung gesperrt / EVU-Sperre (ein/aus, Text oder > 0)',
@@ -5701,6 +5701,11 @@ class HeatpumpFlowCard extends HTMLElement {
       temperature: { label: L.rooms_temperature, selector: { entity: { domain: 'sensor' } } },
       humidity: { label: L.rooms_humidity, selector: { entity: { domain: 'sensor' } } },
     } } } };
+    const manifoldsField = { name: 'manifolds', selector: { object: { multiple: true, label_field: 'title', fields: {
+      title: { label: L.manifolds_title, selector: { text: {} } },
+      temp: { label: L.manifolds_temp, selector: { entity: { multiple: true, domain: ['sensor', 'climate'] } } },
+      valves: { label: L.manifolds_valves, selector: { entity: { multiple: true, domain: ['binary_sensor', 'switch', 'valve', 'sensor', 'climate'] } } },
+    } } } };
     // A section of options by topic: collapsed, its fields in a grid, written to the top level of the configuration.
     const section = (name, schema) => ({ type: 'expandable', name, flatten: true, title: L[name], schema: [{ type: 'grid', name: '', schema }] });
     // The readiness of a feature (#681): a line with the result, then one line per prerequisite; none for a feature not configured.
@@ -5722,7 +5727,7 @@ class HeatpumpFlowCard extends HTMLElement {
       return {
         name: key,
         selector: { entity: { ...(multiple ? { multiple: true } : {}),
-          ...(kind?.onoff || ['time', 'schedule'].includes(hfcKindOf(key)) ? { domain: kind.domains }
+          ...(kind?.onoff || ['time', 'schedule', 'trigger'].includes(hfcKindOf(key)) ? { domain: kind.domains }
             : fits ? { include_entities: [...new Set([...fits, ...current])] } : {}) } },
       };
     };
@@ -5758,7 +5763,7 @@ class HeatpumpFlowCard extends HTMLElement {
               { name: 'storage', selector: { select: { mode: 'dropdown', options: HFC_STORAGE_CHOICES.map((v) => ({ value: v, label: L[`storage_${v}`] })) } } },
               { name: 'dhw_type', selector: { select: { mode: 'dropdown', options: HFC_DHW_TYPES.filter((v) => v !== 'tank_in_tank' || combined).map((v) => ({ value: v, label: L[`dhw_type_${v}`] })) } } },
               ...(combined ? [{ name: 'storage_dhw_share', selector: { number: { min: HFC_DHW_SHARE.min, max: HFC_DHW_SHARE.max, step: HFC_DHW_SHARE.step, mode: 'slider', unit_of_measurement: '%' } } }] : []),
-              ...(combined ? [{ name: 'condenser', selector: { select: { mode: 'dropdown', options: HFC_CONDENSERS.map((v) => ({ value: v, label: L[`condenser_${v}`] })) } } }] : []),
+              ...(combined ? [{ name: 'condenser', selector: { select: { mode: 'dropdown', options: HFC_CONDENSERS.map((v) => ({ value: v, label: L[`condenser_${v}`] })) } } }, { name: 'show_tank_label', selector: { boolean: {} } }, { name: 'tank_label', selector: { text: {} } }] : []),
               // A parallel boiler and the switch points need a boiler; a switch point given as an entity (YAML) keeps its value.
               ...(config && ['boiler_state', 'boiler_power', 'boiler_flow'].some((k) => config.entities?.[k]) ? [
                 { name: 'boiler_parallel', selector: { boolean: {} } },
@@ -5803,6 +5808,7 @@ class HeatpumpFlowCard extends HTMLElement {
           { name: 'hc_flow_label', selector: { boolean: {} } },
           { name: 'hc_return_label', selector: { boolean: {} } },
           { name: 'dew_point_margin', selector: { number: { min: 0, max: 10, step: 0.5, mode: 'box', unit_of_measurement: 'K' } } },
+          ...(!opts.manifoldsComplex ? [manifoldsField] : []),
         ]),
         ...(opts.fits ? [{ name: 'all_entities', selector: { boolean: {} } }] : []),
         // Core fields first, the further fields of a group in "More fields" (#193): open as soon as the configuration sets one of
@@ -6006,7 +6012,7 @@ class HeatpumpFlowCard extends HTMLElement {
       'design_outdoor_temperature', 'building_start', 'timeline']);
     const set = (v) => v !== undefined && v !== null && v !== '' && v !== 'none' && !(Array.isArray(v) && !v.length);
     // A merged choice (#693) is set where one of its flat options is.
-    const optionSet = (name) => (name === 'narrow' ? set(config?.narrow_values) || set(config?.narrow_focus) : set(config?.[name]));
+    const optionSet = (name) => (name === 'narrow' ? set(config?.narrow_values) || set(config?.narrow_focus) : name === 'manifolds' ? HFC_MANIFOLD_KEYS.some((k) => set(config?.entities?.[k])) : set(config?.[name]));
     const ownSet = (k) => set(config?.entities?.[k]);
     const mapped = (k) => ownSet(k) || set(opts.shown?.[k]) || (opts.sensorAdds || []).includes(k) || (k === 'rooms' && set(config?.rooms));
     // Options: in the Simple list or set in the configuration. An entity grid (the heating limit set in the controller) only when the
@@ -15911,8 +15917,11 @@ class HeatpumpFlowCardEditor extends HTMLElement {
     const stateMaps = HeatpumpFlowCard._stateMaps(this._config, this._hass, r);
     this._stateMapRows = stateMaps.flatMap((m) => m.rows.map((row) => ({ ...row, map: m.map })));
     const newKeys = JSON.stringify(hfcGroupConfig(this._config, HFC_FORMS())) !== JSON.stringify(hfcGroupConfig(this._config, this._blockForms || []));
+    const rawManifolds = HFC_MANIFOLD_KEYS.map((k) => own[k]).filter((m) => m && typeof m === 'object');
+    const manifoldsComplex = rawManifolds.some((m) => [m.valves].flat().some((v) => v && typeof v === 'object'));
+    this._manifoldsComplex = manifoldsComplex;
     const { schema, computeLabel, L } = HeatpumpFlowCard._formSchema(this._config, tiles,
-      { valve: !!valveId, matches: (this._matches || []).map((m) => (m.name === this._config.preset ? { ...m, found } : m)), fits: this._fits, all: !!this._allEntities, shown, assistant, controls: ctlChoices,
+      { valve: !!valveId, matches: (this._matches || []).map((m) => (m.name === this._config.preset ? { ...m, found } : m)), fits: this._fits, all: !!this._allEntities, shown, assistant, controls: ctlChoices, manifoldsComplex,
         view: this._viewMode(), sensorAdds: [...(this._sensorAdds || []), ...Object.keys(derived)], newKeys,
         pumps, stateMaps, modeNames: HeatpumpFlowCard._texts(this._config, this._hass).modes,
         buildingCheck: this._buildingReadiness(r), featureCheck: this._featureReadiness(),
@@ -15996,6 +16005,7 @@ class HeatpumpFlowCardEditor extends HTMLElement {
       if (s.name === 'design_outdoor_temperature') return L.design_help;
       if (s.name === 'building_start') return L.building_start_help;
       if (s.name === 'timeline_sources') return L.timeline_sources_help;
+      if (['indoor_unit', 'heater_position', 'tank_label', 'manifolds', 'dhw_valve', 'circulation_trigger', 'heater_power', 'heater_blocked', 'charge_pump', 'status_cooling'].includes(s.name)) return L[`${s.name}_help`] || '';
       if (s.name === 'errors') return L.errors_help;
       if (s.name === 'error_ok_text') return L.error_ok_help;
       if (s.name === 'valve_dhw_text' || s.name === 'valve_heating_text') return L.valve_help.replace('{state}', valveState ?? '–');
@@ -16023,7 +16033,12 @@ class HeatpumpFlowCardEditor extends HTMLElement {
     const controls = r.controls.map((c) => (typeof c === 'string' ? c : c?.entity)).filter(Boolean);
     // Further rooms (#392) are edited beside the room temperature, inside the entities; a plain entity id becomes an entry.
     const roomRows = Array.isArray(this._config.rooms) ? this._config.rooms.map((r) => (typeof r === 'string' ? { temperature: r } : r)) : undefined;
-    const data = { ...this._config, entities: roomRows ? { ...shown, rooms: roomRows } : shown, controls, timeline_marks: !!this._config.timeline_marks, timeline_details: this._config.timeline_details !== false, timeline_sources: this._config.timeline_sources === true ? 'on' : this._config.timeline_sources === false ? 'off' : (this._config.timeline_sources || 'auto'),
+    const manifoldRows = !manifoldsComplex && rawManifolds.length ? rawManifolds.map((m) => ({
+      title: m.title || '',
+      temp: [m.temp].flat().filter((id) => typeof id === 'string' && id),
+      valves: [m.valves].flat().filter((id) => typeof id === 'string' && id),
+    })) : undefined;
+    const data = { ...this._config, entities: roomRows ? { ...shown, rooms: roomRows } : shown, ...(manifoldRows ? { manifolds: manifoldRows } : {}), show_tank_label: !!this._config.show_tank_label, tank_label: typeof this._config.tank_label === 'string' ? this._config.tank_label : '', controls, timeline_marks: !!this._config.timeline_marks, timeline_details: this._config.timeline_details !== false, timeline_sources: this._config.timeline_sources === true ? 'on' : this._config.timeline_sources === false ? 'off' : (this._config.timeline_sources || 'auto'),
       errors: this._config.errors !== undefined ? this._config.errors : this._presetErrors,
       error_ok_text: (this._config.error_ok !== undefined ? this._config.error_ok : this._presetErrorOk).join(', '), tiles_custom: custom,
       flow_rate_unit: String(this._config.flow_rate_unit || 'l/h').replace('m3/h', 'm³/h'), spread_unit: this._config.spread_unit || 'K',
@@ -16113,6 +16128,21 @@ class HeatpumpFlowCardEditor extends HTMLElement {
       const rooms = (Array.isArray(roomList) ? roomList : []).map((r) => Object.fromEntries(Object.entries(r || {}).filter(([, v]) => v)));
       if (rooms.length) config.rooms = rooms; else delete config.rooms;
     }
+    if (!this._manifoldsComplex && value.manifolds !== undefined) {
+      HFC_MANIFOLD_KEYS.forEach((k) => { delete ents[k]; });
+      const mfList = (Array.isArray(value.manifolds) ? value.manifolds : []).slice(0, HFC_MANIFOLD_KEYS.length);
+      mfList.forEach((m, idx) => {
+        const entry = {};
+        const title = String(m?.title || '').trim();
+        const temps = [m?.temp].flat().filter((id) => typeof id === 'string' && id);
+        const valves = [m?.valves].flat().filter((id) => typeof id === 'string' && id);
+        if (title) entry.title = title;
+        if (temps.length === 1) entry.temp = temps[0]; else if (temps.length > 1) entry.temp = temps;
+        if (valves.length === 1) entry.valves = valves[0]; else if (valves.length > 1) entry.valves = valves;
+        if (Object.keys(entry).length) ents[HFC_MANIFOLD_KEYS[idx]] = entry;
+      });
+    }
+    delete config.manifolds;
     // Nested translations are YAML-only; ha-form does not render them and therefore may omit them from value-changed.
     if (this._config.texts && value.texts === undefined) config.texts = this._config.texts;
     if (this._config.tile_sources && value.tile_sources === undefined) config.tile_sources = this._config.tile_sources;
@@ -16177,6 +16207,8 @@ class HeatpumpFlowCardEditor extends HTMLElement {
     if (!value.animations || value.animations === 'auto') delete config.animations;
     if (!value.heater_position || value.heater_position === 'inline') delete config.heater_position;
     if (!value.indoor_unit) delete config.indoor_unit;
+    if (!value.show_tank_label) delete config.show_tank_label;
+    if (!value.tank_label) delete config.tank_label;
     if (!value.hp_name) delete config.hp_name;
     if (!value.exhaust_hp_name) delete config.exhaust_hp_name;
     if (!value.theme || value.theme === 'auto') delete config.theme;

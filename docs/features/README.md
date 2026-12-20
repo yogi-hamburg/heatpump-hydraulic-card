@@ -5,6 +5,8 @@ Each guide explains one feature from start to finish: what it shows, what it nee
 | Guide | Editor section |
 |---|---|
 | [Installation and drawing](installation.md) | Installation and drawing |
+| [Exhaust air HP, indoor unit and overlays](exhaust-hp-and-indoor-unit.md) | Installation and drawing, Exhaust air HP, Heat pump |
+| [Floor heating manifolds and circulation](manifolds-and-circulation.md) | Heating circuits, Storage |
 | [Tiles](tiles.md) | Tiles and quick controls, Building and costs (price) |
 | [Heat loss of the building](building.md) | Building and costs |
 | [Timeline and runs](timeline.md) | Timeline and details |

@@ -14,6 +14,10 @@ The drawing follows how the installation is built: the heat source, the storage,
 | **Pumps that do not exist** | Lists every pump the card finds an entity for (circuit pumps up to the number of circuits, primary, hot-water charging and circulation pump). A ticked pump is not drawn (`pumps: { hide: [...] }`, or its entities `null` on a card in the flat form). Untick it to get it back. |
 | **Boiler beside the heat pump with its own flow and return** | The boiler with its own flow and return instead of in series on the flow; then the switch points (bivalence, alternative point). Shown once a boiler entity is mapped. |
 | **Primary pump**, **Charging pump on the hot-water flow** | Pumps the drawing should show, with optional names. |
+| **Heat pump / Exhaust air HP box label** | Optional unit names (for example `F2120-12` and `F135`) shown inside the heat pump boxes. |
+| **Indoor unit enclosure label** | Draws a subtle dashed enclosure around the indoor components (diverter valve, supply heater, storage) and centers the grid power feed above it. See [Exhaust air HP, indoor unit and overlays](exhaust-hp-and-indoor-unit.md). |
+| **Backup heater position** | Places the auxiliary electric heater either inside the heat pump (`inline`, default) or on the common supply pipe upstream of the 3-way diverter valve (`supply`). |
+| **Show / Combined storage heading** | Optional heading above a combined storage tank (shown when `storage: combined`). |
 | **Unit drawing**, **Size of the unit drawing** | The look of the outdoor unit. |
 
 The older keys `buffer: true`, `series_buffer: true`, `series_bypass: false` and `hydraulic_separator: true` keep working and mean the same as `storage: buffer`, `series_buffer`, `series_buffer_direct` and `separator`. The editor writes the form your card uses. Version 0.23 and older do not know the new values of `storage`.

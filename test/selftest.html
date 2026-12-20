@@ -12775,6 +12775,20 @@
     check(/return-cold/.test(cF135Pre.shadowRoot.getElementById('p-rl').style.getPropertyValue('--pc')),
       'F2120-12 inlet p-rl stays cool blue at 24.6 °C when F135 is off');
     cF135Pre.remove();
+
+    // Editor completeness: combined tank heading, timeline_sources, manifolds selector, and trigger domain filter
+    const flatFields = (nodes) => nodes.flatMap((n) => (n.schema ? flatFields(n.schema) : [n]));
+    const edFull = C._formSchema({ storage: 'combined', timeline: true }, null, { storage: { storage: 'combined' } });
+    const fields = flatFields(edFull.schema);
+    const fieldNames = fields.map((f) => f.name);
+    check(['show_tank_label', 'tank_label', 'manifolds', 'timeline_sources', 'indoor_unit', 'heater_position', 'hp_name', 'exhaust_hp_name'].every((k) => fieldNames.includes(k)),
+      'editor exposes tank heading, manifolds, timeline_sources, indoor_unit and heater_position in their topic sections');
+    const trigField = fields.find((f) => f.name === 'circulation_trigger');
+    check(Array.isArray(trigField?.selector?.entity?.domain) && trigField.selector.entity.domain.includes('input_button') && trigField.selector.entity.domain.includes('script'),
+      'circulation_trigger editor picker filters to button/script/switch trigger domains');
+    const edComplex = C._formSchema({ storage: 'combined' }, null, { storage: { storage: 'combined' }, manifoldsComplex: true });
+    check(!flatFields(edComplex.schema).some((f) => f.name === 'manifolds'),
+      'editor hides visual manifolds field when complex YAML valve objects are present so they are preserved');
   }
 
   log.push(`${checks} checks, ${fails.length} failed`);

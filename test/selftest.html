@@ -12308,8 +12308,9 @@
       `clicking circulation_trigger calls input_button.press (${JSON.stringify(calls)})`);
     cLogic.shadowRoot.getElementById('logic-open').click();
     const bodyHtml = cLogic.shadowRoot.getElementById('logic-body')?.innerHTML || '';
-    check(!cLogic.shadowRoot.getElementById('logic-modal').hidden && /Nachtabsenkung aktiv/.test(bodyHtml) && /-120/.test(bodyHtml),
-      'control-logic modal opens with live night setback (<40% fan) and degree minutes');
+    check(!cLogic.shadowRoot.getElementById('logic-modal').hidden && /Nachtabsenkung aktiv/.test(bodyHtml) && /-120/.test(bodyHtml)
+      && /Warmwasser-Speicher/.test(bodyHtml) && /Heizungs-Pufferspeicher/.test(bodyHtml),
+      'control-logic modal renders 5-row shared-cascade flowchart with night setback (<40% fan), degree minutes, and physical storages');
     cLogic.shadowRoot.getElementById('logic-close').click();
     check(cLogic.shadowRoot.getElementById('logic-modal').hidden, 'control-logic modal closes via close button');
     cLogic.remove();

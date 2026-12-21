@@ -2502,15 +2502,18 @@ const HFC_I18N = {
     logic_ventilation: 'Ventilation & Exhaust', logic_night_setback: 'Night setback active',
     logic_night_setback_sub: 'Reduced airflow / cooler intake', logic_manual_override: 'Manual override (4h timer)',
     logic_normal_op: 'Normal operation', logic_priority: 'Operating priority',
-    logic_dhw_check: 'DHW Demand', logic_dhw_charge: 'Tank Charging', logic_dhw_circ: 'DHW Circulation',
+    logic_dhw_check: 'DHW Demand', logic_dhw_charge: 'Hot Water Tank', logic_top: 'Top', logic_bottom: 'Bottom', logic_dhw_circ: 'DHW Circulation',
     logic_valve_dhw: '3-way valve → Hot water', logic_valve_cool: '3-way valve → Heating / Cooling',
     logic_gm: 'Degree Minutes (DM)', logic_current: 'Current', logic_start_hp: 'Start HP', logic_start_heater: 'Start heater',
     logic_stage: 'STAGE', logic_reduced_source: 'Night setback: reduced source heat',
     logic_freq: 'Freq.', logic_flow_vs_target: 'Flow / Target', logic_defrost: 'Defrost',
     logic_yes: 'Yes', logic_no: 'No', logic_heater: 'Electric Heater', logic_threshold: 'Threshold',
     logic_cool_check: 'Cooling Demand (DM)', logic_cool_gm: 'Cooling DM', logic_start_cool: 'Start cooling',
-    logic_cool_op: 'Cooling Operation', logic_active: 'Active', logic_inactive: 'Standby',
-    logic_legend_active: 'Active path / generator', logic_legend_warn: 'Night setback / override', logic_legend_idle: 'Inactive / standby',
+    logic_cool_op: 'Cooling (Buffer)', logic_active: 'Active', logic_inactive: 'Standby', logic_waiting: 'Demand',
+    logic_general_env: 'Weather & System', logic_general_power: 'Power & Flow', logic_heat_demand: 'Heating Demand (DM)',
+    logic_buf_charge: 'Heating / Cooling Buffer', logic_valve_buf: '3-way valve → Heating buffer', logic_cool_stage2_only: 'Only Stage 2 (outdoor HP)',
+    logic_heater_step: 'Heater step Δ', logic_blocked: 'Blocked', logic_can_heat_dhw: 'DHW & Heating', logic_can_all: 'DHW, Heating & Cooling',
+    logic_legend_active: 'Active generator / path', logic_legend_charge: 'Active charging / heater', logic_legend_warn: 'Demand waiting / notice', logic_legend_cool: 'Cooling / circulation', logic_legend_idle: 'Inactive / standby',
     det: {
       power: 'Power', degree_minutes: 'Degree minutes', compressor_frequency: 'Compressor frequency', target_flow: 'Flow target', hours: 'Compressor hours', starts_total: 'Compressor starts total', aux_hours: 'Heater hours', aux_starts: 'Heater starts total', energy_total: 'Electricity total',
       supply_heater_temp: 'Supply heater temperature', heater_power: 'Heater power', heater_blocked: 'Heater utility lock', charge_pump: 'Charge pump', hot_gas_temp: 'Hot gas', time_to_defrost: 'Time to defrost', exhaust_hp_pump: 'Exhaust HP pump', exhaust_hp_fan: 'Exhaust HP fan', exhaust_hp_flow: 'Exhaust HP flow', exhaust_hp_return: 'Exhaust HP return', exhaust_hp_air_in: 'Exhaust air', exhaust_hp_air_out: 'Outlet air', exhaust_hp_evap: 'Exhaust HP evaporator', exhaust_hp_hours: 'Exhaust HP hours', exhaust_hp_starts: 'Exhaust HP starts', exhaust_hp_alarm: 'Exhaust HP alarm',
@@ -2583,15 +2586,18 @@ const HFC_I18N = {
     logic_ventilation: 'Lüftung & Abluft', logic_night_setback: 'Nachtabsenkung aktiv',
     logic_night_setback_sub: 'Reduzierte Luftmenge / kältere Nachströmung', logic_manual_override: 'Manuelle Übersteuerung (4h-Timer)',
     logic_normal_op: 'Normalbetrieb', logic_priority: 'Betriebspriorität',
-    logic_dhw_check: 'Warmwasser-Bedarf', logic_dhw_charge: 'Speicherladung', logic_dhw_circ: 'WW-Zirkulation',
+    logic_dhw_check: 'Warmwasser-Bedarf', logic_dhw_charge: 'Warmwasser-Speicher', logic_top: 'Oben', logic_bottom: 'Unten', logic_dhw_circ: 'WW-Zirkulation',
     logic_valve_dhw: '3-Wege-Ventil → Warmwasser', logic_valve_cool: '3-Wege-Ventil → Heiz-/Kühlkreis',
     logic_gm: 'Gradminuten (GM)', logic_current: 'Aktuell', logic_start_hp: 'Start WP', logic_start_heater: 'Start Heizstab',
     logic_stage: 'STUFE', logic_reduced_source: 'Nachtabsenkung: reduzierte Quellwärme',
     logic_freq: 'Frequenz', logic_flow_vs_target: 'Vorlauf Ist / Soll', logic_defrost: 'Abtauen',
     logic_yes: 'Aktiv', logic_no: 'Nein', logic_heater: 'E-Heizstab', logic_threshold: 'Startschwelle',
     logic_cool_check: 'Kühl-Bedarf (GM)', logic_cool_gm: 'Kühl-GM', logic_start_cool: 'Start Kühlen',
-    logic_cool_op: 'Kühlbetrieb', logic_active: 'Aktiv', logic_inactive: 'Standby',
-    logic_legend_active: 'Aktiver Pfad / Erzeuger', logic_legend_warn: 'Nachtabsenkung / Übersteuerung', logic_legend_idle: 'Inaktiv / Standby',
+    logic_cool_op: 'Kühlbetrieb (Puffer)', logic_active: 'Aktiv', logic_inactive: 'Standby', logic_waiting: 'Bedarf',
+    logic_general_env: 'Wetter & System', logic_general_power: 'Leistung & Vorlauf', logic_heat_demand: 'Heiz-Bedarf (GM)',
+    logic_buf_charge: 'Heizungs-Pufferspeicher', logic_valve_buf: '3-Wege-Ventil → Heizungspuffer', logic_cool_stage2_only: 'Nur Stufe 2 (Außen-WP)',
+    logic_heater_step: 'Stufenabstand Heizstab', logic_blocked: 'Gesperrt', logic_can_heat_dhw: 'WW & Heizen', logic_can_all: 'WW, Heizen & Kühlen',
+    logic_legend_active: 'Aktiver Erzeuger / Pfad', logic_legend_charge: 'Aktive Ladung / Heizstab', logic_legend_warn: 'Bedarf wartet / Hinweis', logic_legend_cool: 'Kühlung / Zirkulation', logic_legend_idle: 'Inaktiv / Standby',
     det: {
       power: 'Leistung', degree_minutes: 'Gradminuten', compressor_frequency: 'Verdichterfrequenz', target_flow: 'Vorlauf Soll', hours: 'Betriebsstunden Verdichter', starts_total: 'Verdichterstarts gesamt', aux_hours: 'Betriebsstunden Heizstab', aux_starts: 'Heizstab-Starts gesamt', energy_total: 'Strom gesamt',
       supply_heater_temp: 'Vorlauf nach Heizstab', heater_power: 'Heizstab-Leistung', heater_blocked: 'Heizstab-Sperre (EVU)', charge_pump: 'Ladepumpe', hot_gas_temp: 'Heißgas', time_to_defrost: 'Zeit bis Abtauung', exhaust_hp_pump: 'Abluft-WP Pumpe', exhaust_hp_fan: 'Abluft-WP Lüfter', exhaust_hp_flow: 'Abluft-WP Vorlauf', exhaust_hp_return: 'Abluft-WP Rücklauf', exhaust_hp_air_in: 'Ablufttemperatur', exhaust_hp_air_out: 'Fortlufttemperatur', exhaust_hp_evap: 'Abluft-WP Verdampfer', exhaust_hp_hours: 'Abluft-WP Stunden', exhaust_hp_starts: 'Abluft-WP Starts', exhaust_hp_alarm: 'Abluft-WP Störung',
@@ -13302,21 +13308,20 @@ class HeatpumpFlowCard extends HTMLElement {
   _logicFlowchartSvg(F, live = {}) {
     const i = this._i;
     const esc = (s) => this._esc(s);
-    const fmtT = (key) => { const v = this._n(key); return this._has(key) && Number.isFinite(v) ? this._t(v) : '–'; };
-    const fmtSt = (key) => (this._has(key) && !['unknown', 'unavailable'].includes(String(this._s(key))) ? this._fmtState(key) : '–');
-    const indoorName = this._indoorUnitLabel() || i.indoor_unit;
-    const ehpName = this._config.exhaust_hp_name || i.exhaust_hp;
+    const fmtT = (k) => (this._has(k) && Number.isFinite(this._n(k)) ? this._t(this._n(k)) : '–');
+    const fmtSt = (k) => (this._has(k) && !['unknown', 'unavailable'].includes(String(this._s(k))) ? this._fmtState(k) : '–');
     const hpName = this._config.hp_name || i.heat_pump;
-
+    const ehpName = this._config.exhaust_hp_name || i.exhaust_hp;
     const shownMode = F.toDhw && ['heating', 'idle', ''].includes(F.hp) ? 'dhw' : F.hp;
     const modeTxt = live.modeTxt || this._modeLabel(shownMode, F.rawMode);
-    const hpPower = Number.isFinite(live.hpPower) ? live.hpPower : F.power;
-    const heat = Number.isFinite(live.heat) ? live.heat : this._kw('heat');
-    const powerTxt = Number.isFinite(hpPower) ? `${this._fmt(hpPower, 0)} W` : '–';
-    const heatTxt = Number.isFinite(heat) ? `${live.heatEstimated ? '≈' : ''}${this._fmt(heat, 1)} kW` : '–';
+    const powerW = Number.isFinite(live.hpPower) ? live.hpPower : F.power;
+    const powerTxt = Number.isFinite(powerW) ? `${this._fmt(powerW, 0)} W` : '–';
+    const heatKw = Number.isFinite(live.heat) ? live.heat : this._kw('heat');
+    const heatTxt = Number.isFinite(heatKw) ? `${live.heatEstimated ? '≈' : ''}${this._fmt(heatKw, 1)} kW` : '–';
+    const volTxt = this._has('volume') && Number.isFinite(F.vol) ? this._flowText(F.vol) : '–';
 
-    // Ventilation & night setback evaluation
-    const fanVal = F.exhaustHp?.fanVal;
+    // Ventilation / setback / manual override evaluation
+    const fanVal = this._has('exhaust_hp_fan') ? this._n('exhaust_hp_fan') : NaN;
     const fanTxt = this._has('exhaust_hp_fan') && Number.isFinite(fanVal)
       ? `${this._fmt(fanVal, 0)} ${this._st('exhaust_hp_fan')?.attributes?.unit_of_measurement || '%'}`.trim()
       : (F.exhaustHp?.fanOn ? i.running : '–');
@@ -13325,12 +13330,12 @@ class HeatpumpFlowCard extends HTMLElement {
     const fanModeNorm = fanModeRaw.toLowerCase();
     const manualOverride = !!fanModeRaw && !['normal', '0', 'auto', 'off', 'none', 'unknown', 'unavailable'].includes(fanModeNorm);
 
-    // Active branches & cascade stages
+    // Active operating priority (Row 2 & Row 4) vs shared generator stages (Row 5)
     const dhwActive = !!(F.toDhw || F.hp === 'dhw');
-    const coolActive = !!(F.cooling || F.hp === 'cooling');
+    const coolActive = !dhwActive && !!(F.cooling || F.hp === 'cooling');
     const heatActive = !dhwActive && !coolActive && !!(F.toHeat || F.hp === 'heating' || F.exhaustHp?.pumpOn || F.running);
     const stage1On = !!F.exhaustHp?.pumpOn;
-    const stage2On = !!(F.running && !dhwActive && !coolActive);
+    const stage2On = !!F.running;
     const heaterLv = this._heaterStage();
     const heaterPwrKw = this._heaterPowerKw();
     const stage3On = heaterLv > 0;
@@ -13338,28 +13343,95 @@ class HeatpumpFlowCard extends HTMLElement {
     const targetFlowKey = this._has('target_flow') ? 'target_flow' : (this._has('hc_setpoint') ? 'hc_setpoint' : '');
     const freqKey = this._has('compressor_frequency') ? 'compressor_frequency' : (this._has('compressor_speed') ? 'compressor_speed' : '');
 
-    // Active degree minutes check (optional numeric comparison)
+    // Simultaneous demand detection in Row 3 (can be active in multiple columns even while another priority charges)
+    const dhwBot = this._has('dhw_bottom') ? this._n('dhw_bottom') : NaN;
+    const dhwTarget = this._has('dhw_target') ? this._n('dhw_target') : NaN;
+    const dhwDemand = dhwActive || (Number.isFinite(dhwBot) && Number.isFinite(dhwTarget) && dhwBot < dhwTarget - 2);
+
     const gmVal = this._has('degree_minutes') ? this._n('degree_minutes') : NaN;
     const gmStartHeatVal = this._has('gm_start_heat') ? this._n('gm_start_heat') : NaN;
-    const gmDemand = heatActive || (Number.isFinite(gmVal) && Number.isFinite(gmStartHeatVal) && gmVal <= gmStartHeatVal);
+    const gmStartHeaterVal = this._has('gm_start_heater') ? this._n('gm_start_heater') : NaN;
+    const heatDemand = heatActive || (Number.isFinite(gmVal) && Number.isFinite(gmStartHeatVal) && gmVal <= gmStartHeatVal);
+
     const coolGmVal = this._has('cool_degree_minutes') ? this._n('cool_degree_minutes') : NaN;
     const gmStartCoolVal = this._has('gm_start_cool') ? this._n('gm_start_cool') : NaN;
-    const coolDemand = coolActive || (Number.isFinite(coolGmVal) && Number.isFinite(gmStartCoolVal) && coolGmVal >= gmStartCoolVal);
+    const coolDemand = coolActive || (Number.isFinite(coolGmVal)
+      && (Number.isFinite(gmStartCoolVal)
+        ? (gmStartCoolVal < 0 ? coolGmVal <= gmStartCoolVal : coolGmVal >= gmStartCoolVal)
+        : coolGmVal > 0));
+
+    // Distinct non-duplicated values for Row 4 & Row 5
+    const ehpPumpTxt = this._has('exhaust_hp_pump') && Number.isFinite(F.exhaustHp?.pumpVal)
+      ? `${this._fmt(F.exhaustHp.pumpVal, 0)} ${this._st('exhaust_hp_pump')?.attributes?.unit_of_measurement || '%'}`.trim()
+      : (stage1On ? i.running : '–');
+    const chargePumpTxt = this._has('charge_pump') && Number.isFinite(F.chargePump?.val)
+      ? `${this._fmt(F.chargePump.val, 0)} ${this._st('charge_pump')?.attributes?.unit_of_measurement || '%'}`.trim()
+      : '–';
+    const hpFanTxt = this._has('fan_speed') ? fmtSt('fan_speed') : '–';
+    const hcSummary = this._has('hc_flow') || this._has('hc_return')
+      ? `${i.flow_short}: ${fmtT('hc_flow')}  ·  ${i.return_short}: ${fmtT('hc_return')}`
+      : (this._has('buffer_top') ? `${i.buffer}: ${fmtT('buffer_top')}` : '');
 
     const cls = (on, kind = 'heat') => (on ? ` on ${kind}` : '');
-    const wire = (d, on, kind = 'heat') => {
+    const wire = (d, on, kind = 'heat', arrow = true) => {
       const m = on ? (kind === 'cool' ? 'url(#lm-cool)' : kind === 'good' ? 'url(#lm-good)' : 'url(#lm-heat)') : 'url(#lm-idle)';
-      return `<path class="lf-wire${cls(on, kind)}" d="${d}" marker-end="${m}"/>`;
+      return `<path class="lf-wire${cls(on, kind)}" d="${d}"${arrow ? ` marker-end="${m}"` : ''}/>`;
     };
-    const pill = (x, y, text, tone) => `<g class="lf-pill ${tone}"><rect x="${x}" y="${y}" width="88" height="20" rx="10"/><text x="${x + 44}" y="${y + 13.5}" text-anchor="middle">${esc(text)}</text></g>`;
+    const pill = (x, y, text, tone) => `<g class="lf-pill ${tone}"><rect x="${x}" y="${y}" width="84" height="20" rx="10"/><text x="${x + 42}" y="${y + 13.5}" text-anchor="middle">${esc(text)}</text></g>`;
 
     const ventBadge = manualOverride
-      ? `<g class="lf-badge warn"><rect x="338" y="64" width="286" height="22" rx="11"/><text x="481" y="79" text-anchor="middle">⚠ ${esc(i.logic_manual_override)}${fanModeRaw ? ` (${esc(fanModeRaw)})` : ''}</text></g>`
+      ? `<g class="lf-badge warn"><rect x="348" y="64" width="264" height="22" rx="11"/><text x="480" y="79" text-anchor="middle">⚠ ${esc(i.logic_manual_override)}${fanModeRaw ? ` (${esc(fanModeRaw)})` : ''}</text></g>`
       : nightSetback
-        ? `<g class="lf-badge warn"><rect x="338" y="64" width="286" height="22" rx="11"/><text x="481" y="79" text-anchor="middle">☾ ${esc(i.logic_night_setback)} · ${esc(i.logic_night_setback_sub)}</text></g>`
-        : `<g class="lf-badge idle"><rect x="338" y="64" width="170" height="22" rx="11"/><text x="423" y="79" text-anchor="middle">${esc(i.logic_normal_op)}</text></g>`;
+        ? `<g class="lf-badge warn"><rect x="348" y="64" width="264" height="22" rx="11"/><text x="480" y="79" text-anchor="middle">☾ ${esc(i.logic_night_setback)}</text></g>`
+        : `<g class="lf-badge idle"><rect x="348" y="64" width="166" height="22" rx="11"/><text x="431" y="79" text-anchor="middle">${esc(i.logic_normal_op)}</text></g>`;
 
-    return `<svg class="lf-svg" viewBox="0 0 960 596" role="img" aria-label="${esc(i.logic_title)}">
+    // Clean shared collector bus between Row 5 (Stage 1 / 2 / 3) and Row 4 (WW / Heating Buffer / Cooling),
+    // plus horizontal escalation arrows (Stage 1 -> Stage 2 -> Stage 3). Only Stage 2 may feed Cooling.
+    // Symmetric collector (y=452) -> central hub (480, 437) -> symmetric distributor (y=422):
+    // bundles all 3 generators into one central point, then distributes horizontally at the exact same height to all 3 Row 4 consumers.
+    const anyHeatGen = stage1On || stage2On || stage3On;
+    const heatBusTone = (stage3On && !stage1On && !stage2On) ? 'heat' : 'good';
+    const dhwFeedOn = dhwActive && anyHeatGen;
+    const bufFeedOn = heatActive && anyHeatGen;
+    const coolFeedOn = coolActive && stage2On;
+    const stage1Feed = stage1On && (dhwActive || heatActive);
+    const stage2Feed = (stage2On && (dhwActive || heatActive)) || coolFeedOn;
+    const stage3Feed = stage3On && (dhwActive || heatActive);
+    const bufAnyFeedOn = bufFeedOn || coolFeedOn;
+    const bufFeedTone = coolFeedOn ? 'cool' : heatBusTone;
+    const hubOn = dhwFeedOn || bufAnyFeedOn;
+    const hubTone = coolFeedOn ? 'cool' : heatBusTone;
+    const hubFill = !hubOn ? '#64748b' : hubTone === 'cool' ? '#38bdf8' : hubTone === 'heat' ? '#f97316' : '#22c55e';
+    const upPaths = [
+      // Bottom collector bar (y=452): bundles Stage 1, 2, 3 into central hub (QN10) at x=480
+      ['M164 472 V452 H480', stage1Feed, 'good', false],
+      ['M480 472 V452', stage2Feed, coolFeedOn ? 'cool' : 'good', false],
+      ['M796 472 V452 H480', stage3Feed, 'heat', false],
+      // Central collector-to-distributor neck (x=480, y=452 -> 422)
+      ['M480 452 V422', hubOn, hubTone, false],
+      // Top symmetric distributor bar (y=422): QN10 routes to WW Tank (x=164) or 2-column Buffer Tank (x=638)
+      ['M480 422 H164 V402', dhwFeedOn, heatBusTone, true],
+      ['M480 422 H638 V402', bufAnyFeedOn, bufFeedTone, true],
+      // Horizontal cascade escalation arrows in Row 5 (Stage 1 -> Stage 2 -> Stage 3)
+      ['M310 525 H332', stage2On && !coolActive, 'good', true],
+      ['M626 525 H648', stage3On, 'heat', true],
+    ];
+    const upWires = [
+      ...upPaths.filter(([, on]) => !on),
+      ...upPaths.filter(([, on]) => on),
+    ].map(([d, on, kind, arrow]) => wire(d, on, kind, arrow)).join('')
+      + `<circle cx="480" cy="437" r="4.5" fill="${hubFill}" stroke="#0f172a" stroke-width="1.5"/>`;
+
+    const heaterThresholdLine = this._has('gm_start_heater')
+      ? `<text class="lf-sub" x="348" y="264">${esc(Number.isFinite(gmStartHeaterVal) && gmStartHeaterVal > 0 ? i.logic_heater_step : i.logic_start_heater)}: <tspan class="lf-v">${esc(fmtSt('gm_start_heater'))}</tspan></text>`
+      : '';
+    const coolSecondLine = this._has('gm_start_cool')
+      ? `<text class="lf-sub" x="664" y="264">${esc(i.logic_start_cool)}: <tspan class="lf-v">${esc(fmtSt('gm_start_cool'))}</tspan></text>`
+      : (this._has('status_cooling')
+        ? `<text class="lf-sub" x="664" y="264">${esc(i.modes.cooling)}: <tspan class="lf-v ${coolActive ? 'c-cool' : ''}">${esc(coolActive ? i.logic_active : i.exhaust_hp_off)}</tspan></text>`
+        : '');
+
+    return `<svg class="lf-svg" viewBox="0 0 960 626" role="img" aria-label="${esc(i.logic_title)}">
       <defs>
         <marker id="lm-idle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#64748b"/></marker>
         <marker id="lm-heat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#f97316"/></marker>
@@ -13367,133 +13439,129 @@ class HeatpumpFlowCard extends HTMLElement {
         <marker id="lm-cool" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#38bdf8"/></marker>
       </defs>
 
-      <!-- Row 1: Header Status Cards -->
+      <!-- Row 1: General Info (no arrow into priority) -->
       <g class="lf-node head">
-        <rect x="18" y="12" width="290" height="84" rx="12"/>
-        <text class="lf-h" x="32" y="33">${esc(i.logic_outdoor_mode)}</text>
+        <rect x="18" y="12" width="292" height="86" rx="12"/>
+        <text class="lf-h" x="32" y="33">${esc(i.logic_general_env)}</text>
         <text class="lf-t" x="32" y="55">${esc(i.outdoor)}: <tspan class="lf-v">${esc(fmtT('outdoor'))}</tspan>${this._has('avg_outdoor_temp') ? `  ·  ${esc(i.logic_avg_outdoor)}: <tspan class="lf-v">${esc(fmtT('avg_outdoor_temp'))}</tspan>` : ''}</text>
-        <text class="lf-t" x="32" y="79">${esc(i.logic_mode)}: <tspan class="lf-v ${dhwActive ? 'c-hot' : coolActive ? 'c-cool' : heatActive ? 'c-heat' : ''}">${esc(modeTxt)}</tspan></text>
+        <text class="lf-t" x="32" y="79">${esc(i.logic_defrost)}: <tspan class="lf-v ${F.defrost ? 'c-cool' : ''}">${esc(F.defrost ? i.logic_yes : i.logic_no)}</tspan>${this._has('volume') ? `  ·  ${esc(i.stat_volume)}: <tspan class="lf-v">${esc(volTxt)}</tspan>` : ''}</text>
       </g>
 
       <g class="lf-node head${nightSetback || manualOverride ? ' warn' : ''}">
-        <rect x="326" y="12" width="310" height="84" rx="12"/>
-        <text class="lf-h" x="340" y="33">${esc(i.logic_ventilation)}</text>
-        <text class="lf-t" x="340" y="54">${esc(i.exhaust_hp_fan)}: <tspan class="lf-v">${esc(fanTxt)}</tspan>  ·  ${esc(i.exhaust_hp_air_in)}: <tspan class="lf-v">${esc(fmtT('exhaust_hp_air_in'))}</tspan></text>
+        <rect x="334" y="12" width="292" height="86" rx="12"/>
+        <text class="lf-h" x="348" y="33">${esc(i.logic_ventilation)}</text>
+        <text class="lf-t" x="348" y="54">${esc(i.exhaust_hp_fan)}: <tspan class="lf-v">${esc(fanTxt)}</tspan>  ·  ${esc(i.exhaust_hp_air_in)}: <tspan class="lf-v">${esc(fmtT('exhaust_hp_air_in'))}</tspan></text>
         ${ventBadge}
       </g>
 
       <g class="lf-node head">
-        <rect x="654" y="12" width="288" height="84" rx="12"/>
-        <text class="lf-h" x="668" y="33">${esc(indoorName)}</text>
-        <text class="lf-t" x="668" y="55">${esc(i.run_flow)}: <tspan class="lf-v">${esc(fmtT('flow'))}</tspan>${targetFlowKey ? `  ·  ${esc(i.target)}: <tspan class="lf-v">${esc(fmtT(targetFlowKey))}</tspan>` : ''}</text>
-        <text class="lf-t" x="668" y="79">${esc(i.det.power)}: <tspan class="lf-v">${esc(powerTxt)}</tspan>  ·  ${esc(i.run_heat)}: <tspan class="lf-v">${esc(heatTxt)}</tspan></text>
+        <rect x="650" y="12" width="292" height="86" rx="12"/>
+        <text class="lf-h" x="664" y="33">${esc(i.logic_general_power)}</text>
+        <text class="lf-t" x="664" y="55">${esc(i.det.power)}: <tspan class="lf-v">${esc(powerTxt)}</tspan>  ·  ${esc(i.run_heat)}: <tspan class="lf-v">${esc(heatTxt)}</tspan></text>
+        <text class="lf-t" x="664" y="79">${esc(i.logic_flow_vs_target)}: <tspan class="lf-v">${esc(fmtT('flow'))}</tspan>${targetFlowKey ? ` / <tspan class="lf-v">${esc(fmtT(targetFlowKey))}</tspan>` : ''}</text>
       </g>
 
-      <!-- Row 2: Priority Router -->
-      <path class="lf-wire" d="M480 96 V114" marker-end="url(#lm-idle)"/>
+      <!-- Row 2: Operating Priority -->
       <g class="lf-node router${cls(dhwActive || heatActive || coolActive, coolActive ? 'cool' : 'heat')}">
-        <rect x="330" y="114" width="300" height="36" rx="18"/>
-        <text class="lf-rh" x="480" y="137" text-anchor="middle">${esc(i.logic_priority)}: ${esc(modeTxt)}</text>
+        <rect x="290" y="114" width="380" height="38" rx="19"/>
+        <text class="lf-rh" x="480" y="138" text-anchor="middle">${esc(i.logic_priority)}: ${esc(modeTxt)}</text>
       </g>
 
-      <!-- Branches from Router to DHW / Heating / Cooling -->
-      ${wire('M380 150 V166 H150 V184', dhwActive, 'heat')}
-      ${wire('M480 150 V184', heatActive || stage1On || stage2On || stage3On, 'good')}
-      ${wire('M580 150 V166 H810 V184', coolActive, 'cool')}
+      <!-- Priority -> Demand (Row 3) -->
+      ${wire('M380 152 V170 H164 V186', dhwActive, 'heat')}
+      ${wire('M480 152 V186', heatActive, 'heat')}
+      ${wire('M580 152 V170 H796 V186', coolActive, 'cool')}
 
-      <!-- LEFT COLUMN: DHW Path -->
+      <!-- Row 3: Demand (all 3 columns can report demand concurrently) -->
+      <g class="lf-node${dhwActive ? ' on heat' : dhwDemand ? ' warn' : ''}">
+        <rect x="18" y="188" width="292" height="92" rx="12"/>
+        <text class="lf-h" x="32" y="210">${esc(i.logic_dhw_check)}</text>
+        ${pill(214, 195, dhwActive ? i.logic_active : dhwDemand ? i.logic_waiting : i.logic_inactive, dhwActive ? 'heat' : dhwDemand ? 'warn' : 'idle')}
+        <text class="lf-t" x="32" y="238">${esc(i.logic_top)}: <tspan class="lf-v">${esc(fmtT('dhw_top'))}</tspan>  ·  ${esc(i.logic_bottom)}: <tspan class="lf-v">${esc(fmtT('dhw_bottom'))}</tspan></text>
+        ${this._has('dhw_target') ? `<text class="lf-sub" x="32" y="264">${esc(i.target)}: <tspan class="lf-v">${esc(fmtT('dhw_target'))}</tspan></text>` : ''}
+      </g>
+
+      <g class="lf-node${heatActive ? ' on heat' : heatDemand ? ' warn' : ''}">
+        <rect x="334" y="188" width="292" height="92" rx="12"/>
+        <text class="lf-h" x="348" y="210">${esc(i.logic_heat_demand)}</text>
+        ${pill(530, 195, heatActive ? i.logic_active : heatDemand ? i.logic_waiting : i.logic_inactive, heatActive ? 'heat' : heatDemand ? 'warn' : 'idle')}
+        <text class="lf-t" x="348" y="238">${esc(i.logic_current)}: <tspan class="lf-v">${esc(fmtSt('degree_minutes'))}</tspan>${this._has('gm_start_heat') ? `  ·  ${esc(i.logic_start_hp)}: <tspan class="lf-v">${esc(fmtSt('gm_start_heat'))}</tspan>` : ''}</text>
+        ${heaterThresholdLine}
+      </g>
+
+      <g class="lf-node${coolActive ? ' on cool' : coolDemand ? ' warn' : ''}">
+        <rect x="650" y="188" width="292" height="92" rx="12"/>
+        <text class="lf-h" x="664" y="210">${esc(i.logic_cool_check)}</text>
+        ${pill(846, 195, coolActive ? i.logic_active : coolDemand ? i.logic_waiting : i.logic_inactive, coolActive ? 'cool' : coolDemand ? 'warn' : 'idle')}
+        <text class="lf-t" x="664" y="238">${esc(i.logic_cool_gm)}: <tspan class="lf-v">${esc(fmtSt('cool_degree_minutes'))}</tspan></text>
+        ${coolSecondLine}
+      </g>
+
+      <!-- Demand (Row 3) -> Active Charging / Operation (Row 4) -->
+      ${wire('M164 280 V310', dhwActive, 'heat')}
+      ${wire('M480 280 V310', heatActive, 'heat')}
+      ${wire('M796 280 V310', coolActive, 'cool')}
+
+      <!-- Row 4: Active Storage Charging & Cooling Operation -->
       <g class="lf-node${cls(dhwActive, 'heat')}">
-        <rect x="18" y="186" width="264" height="86" rx="12"/>
-        <text class="lf-h" x="32" y="208">${esc(i.logic_dhw_check)}</text>
-        ${pill(182, 193, dhwActive ? i.logic_active : i.logic_inactive, dhwActive ? 'heat' : 'idle')}
-        <text class="lf-t" x="32" y="234">${esc(i.dhw)} (Top): <tspan class="lf-v">${esc(fmtT('dhw_top'))}</tspan></text>
-        <text class="lf-t" x="32" y="256">${esc(i.dhw)} (Load): <tspan class="lf-v">${esc(fmtT('dhw_bottom'))}</tspan>${this._has('dhw_target') ? `  ·  ${esc(i.target)}: <tspan class="lf-v">${esc(fmtT('dhw_target'))}</tspan>` : ''}</text>
-      </g>
-      ${wire('M150 272 V302', dhwActive, 'heat')}
-
-      <g class="lf-node${cls(dhwActive, 'heat')}">
-        <rect x="18" y="304" width="264" height="110" rx="12"/>
-        <text class="lf-h" x="32" y="326">${esc(i.logic_dhw_charge)}</text>
-        <text class="lf-t" x="32" y="352">${esc(ehpName)}: <tspan class="lf-v ${stage1On ? 'c-good' : ''}">${esc(stage1On ? i.logic_active : i.logic_inactive)}</tspan> (${esc(fmtT('exhaust_hp_flow'))})</text>
-        <text class="lf-t" x="32" y="374">${esc(hpName)}: <tspan class="lf-v ${dhwActive && F.running ? 'c-heat' : ''}">${esc(dhwActive && F.running ? i.running : i.exhaust_hp_off)}</tspan></text>
-        <text class="lf-sub" x="32" y="398">${esc(i.logic_valve_dhw)}</text>
-      </g>
-      ${wire('M150 414 V444', circOn, 'cool')}
-
-      <g class="lf-node${cls(circOn, 'cool')}">
-        <rect x="18" y="446" width="264" height="74" rx="12"/>
-        <text class="lf-h" x="32" y="468">${esc(i.logic_dhw_circ)}</text>
-        ${pill(182, 453, circOn ? i.logic_active : i.exhaust_hp_off, circOn ? 'cool' : 'idle')}
-        <text class="lf-t" x="32" y="498">↻ ${esc(i.circulation)}${this._circulationProgram() ? ` · ${esc(this._circulationProgram())}` : ''}</text>
+        <rect x="18" y="312" width="292" height="88" rx="12"/>
+        <text class="lf-h" x="32" y="334">${esc(i.logic_dhw_charge)}</text>
+        ${pill(214, 319, dhwActive ? i.logic_active : i.logic_inactive, dhwActive ? 'heat' : 'idle')}
+        <text class="lf-sub" x="32" y="360">${esc(i.logic_valve_dhw)}</text>
+        <text class="lf-t" x="32" y="384">↻ ${esc(i.circulation)}: <tspan class="lf-v ${circOn ? 'c-cool' : ''}">${esc(circOn ? i.logic_active : i.exhaust_hp_off)}</tspan>${this._circulationProgram() ? ` · ${esc(this._circulationProgram())}` : ''}</text>
       </g>
 
-      <!-- CENTER COLUMN: Heating Cascade (Degree Minutes -> Stage 1 -> Stage 2 -> Stage 3) -->
-      <g class="lf-node${cls(gmDemand, 'heat')}">
-        <rect x="302" y="186" width="356" height="74" rx="12"/>
-        <text class="lf-h" x="316" y="208">${esc(i.logic_gm)}</text>
-        ${pill(558, 193, gmDemand ? i.logic_active : i.logic_inactive, gmDemand ? 'heat' : 'idle')}
-        <text class="lf-t" x="316" y="232">${esc(i.logic_current)}: <tspan class="lf-v">${esc(fmtSt('degree_minutes'))}</tspan>  ·  ${esc(i.logic_start_hp)}: <tspan class="lf-v">${esc(fmtSt('gm_start_heat'))}</tspan></text>
-        <text class="lf-sub" x="316" y="250">${esc(i.logic_start_heater)}: ${esc(fmtSt('gm_start_heater'))}</text>
+      <g class="lf-node${coolActive ? ' on cool' : heatActive ? ' on heat' : ''}">
+        <rect x="334" y="312" width="608" height="88" rx="12"/>
+        <text class="lf-h" x="348" y="334">${esc(i.logic_buf_charge)}</text>
+        ${pill(846, 319, coolActive ? i.modes.cooling : heatActive ? i.modes.heating : i.logic_inactive, coolActive ? 'cool' : heatActive ? 'heat' : 'idle')}
+        <text class="lf-sub" x="348" y="360">${esc(coolActive ? i.logic_valve_cool : i.logic_valve_buf)}</text>
+        ${hcSummary ? `<text class="lf-t" x="348" y="384">${esc(hcSummary)}</text>` : ''}
       </g>
-      ${wire('M480 260 V282', stage1On || heatActive, stage1On ? 'good' : 'heat')}
 
-      <!-- Stage 1: Exhaust HP -->
+      <!-- Upward supply arrows: Row 5 (Generators) -> Row 4 (Active Consumer) -->
+      ${upWires}
+
+      <!-- Row 5: Shared 3-Stage Generator Cascade -->
       <g class="lf-node${cls(stage1On, 'good')}">
-        <rect x="302" y="284" width="356" height="90" rx="12"/>
-        <text class="lf-h" x="316" y="306">${esc(i.logic_stage)} 1 · ${esc(ehpName)}</text>
-        ${pill(558, 291, stage1On ? i.logic_active : i.logic_inactive, stage1On ? 'good' : 'idle')}
-        <text class="lf-t" x="316" y="330">${esc(i.exhaust_hp_fan)}: <tspan class="lf-v">${esc(fanTxt)}</tspan> · ${esc(i.exhaust_hp_air_in)}: <tspan class="lf-v">${esc(fmtT('exhaust_hp_air_in'))}</tspan> · ${esc(i.exhaust_hp_evap)}: <tspan class="lf-v">${esc(fmtT('exhaust_hp_evap'))}</tspan></text>
+        <rect x="18" y="472" width="292" height="106" rx="12"/>
+        <text class="lf-h" x="32" y="494">${esc(i.logic_stage)} 1 · ${esc(ehpName)}</text>
+        ${pill(214, 479, stage1On ? i.logic_active : i.logic_inactive, stage1On ? 'good' : 'idle')}
+        <text class="lf-t" x="32" y="520">${esc(i.exhaust_hp_evap)}: <tspan class="lf-v">${esc(fmtT('exhaust_hp_evap'))}</tspan>  ·  ${esc(i.exhaust_hp_pump)}: <tspan class="lf-v">${esc(ehpPumpTxt)}</tspan></text>
+        <text class="lf-t" x="32" y="544">${esc(i.flow_short)}: <tspan class="lf-v">${esc(fmtT('exhaust_hp_flow'))}</tspan>  ·  ${esc(i.return_short)}: <tspan class="lf-v">${esc(fmtT('exhaust_hp_return'))}</tspan></text>
         ${nightSetback
-          ? `<text class="lf-warn" x="316" y="355">⚠ ${esc(i.logic_reduced_source)}</text>`
-          : `<text class="lf-sub" x="316" y="355">${esc(i.flow_short)}: ${esc(fmtT('exhaust_hp_flow'))}  ·  ${esc(i.return_short)}: ${esc(fmtT('exhaust_hp_return'))}</text>`}
-      </g>
-      ${wire('M480 374 V396', stage2On || heatActive, stage2On ? 'good' : 'heat')}
-
-      <!-- Stage 2: Outdoor HP -->
-      <g class="lf-node${cls(stage2On, F.defrost ? 'cool' : 'good')}">
-        <rect x="302" y="398" width="356" height="92" rx="12"/>
-        <text class="lf-h" x="316" y="420">${esc(i.logic_stage)} 2 · ${esc(hpName)}</text>
-        ${pill(558, 405, F.defrost ? i.modes.defrost : (stage2On ? i.running : i.exhaust_hp_off), F.defrost ? 'cool' : (stage2On ? 'good' : 'idle'))}
-        <text class="lf-t" x="316" y="444">${esc(i.logic_freq)}: <tspan class="lf-v">${esc(freqKey ? fmtSt(freqKey) : '–')}</tspan>  ·  ${esc(i.det.power)}: <tspan class="lf-v">${esc(powerTxt)}</tspan>  ·  ${esc(i.run_heat)}: <tspan class="lf-v">${esc(heatTxt)}</tspan></text>
-        <text class="lf-sub" x="316" y="468">${esc(i.logic_flow_vs_target)}: ${esc(fmtT('flow'))} / ${esc(targetFlowKey ? fmtT(targetFlowKey) : '–')}  ·  ${esc(i.logic_defrost)}: ${esc(F.defrost ? i.logic_yes : i.logic_no)}</text>
-      </g>
-      ${wire('M480 490 V512', stage3On, 'heat')}
-
-      <!-- Stage 3: Electric Heater -->
-      <g class="lf-node${cls(stage3On, 'heat')}">
-        <rect x="302" y="514" width="356" height="68" rx="12"/>
-        <text class="lf-h" x="316" y="536">${esc(i.logic_stage)} 3 · ${esc(i.logic_heater)}</text>
-        ${pill(558, 521, stage3On ? (Number.isFinite(heaterPwrKw) && heaterPwrKw > 0 ? `${this._fmt(heaterPwrKw, 1)} kW` : i.logic_active) : i.exhaust_hp_off, stage3On ? 'heat' : 'idle')}
-        <text class="lf-t" x="316" y="562">${esc(i.det.supply_heater_temp)}: <tspan class="lf-v">${esc(fmtT('supply_heater_temp'))}</tspan>  ·  ${esc(i.logic_threshold)}: <tspan class="lf-v">${esc(fmtSt('gm_start_heater'))}</tspan></text>
+          ? `<text class="lf-warn" x="32" y="566">⚠ ${esc(i.logic_reduced_source)}</text>`
+          : `<text class="lf-sub" x="32" y="566">${esc(i.logic_can_heat_dhw)}</text>`}
       </g>
 
-      <!-- RIGHT COLUMN: Cooling Path -->
-      <g class="lf-node${cls(coolDemand, 'cool')}">
-        <rect x="678" y="186" width="264" height="86" rx="12"/>
-        <text class="lf-h" x="692" y="208">${esc(i.logic_cool_check)}</text>
-        ${pill(842, 193, coolDemand ? i.logic_active : i.logic_inactive, coolDemand ? 'cool' : 'idle')}
-        <text class="lf-t" x="692" y="234">${esc(i.logic_cool_gm)}: <tspan class="lf-v">${esc(fmtSt('cool_degree_minutes'))}</tspan></text>
-        <text class="lf-t" x="692" y="256">${esc(i.logic_start_cool)}: <tspan class="lf-v">${esc(fmtSt('gm_start_cool'))}</tspan></text>
-      </g>
-      ${wire('M810 272 V302', coolActive, 'cool')}
-
-      <g class="lf-node${cls(coolActive, 'cool')}">
-        <rect x="678" y="304" width="264" height="110" rx="12"/>
-        <text class="lf-h" x="692" y="326">${esc(i.logic_cool_op)}</text>
-        <text class="lf-t" x="692" y="352">${esc(hpName)}: <tspan class="lf-v ${coolActive ? 'c-cool' : ''}">${esc(coolActive ? i.logic_active : i.logic_inactive)}</tspan></text>
-        <text class="lf-t" x="692" y="374">${esc(i.run_flow)}: <tspan class="lf-v">${esc(fmtT('flow'))}</tspan></text>
-        <text class="lf-sub" x="692" y="398">${esc(i.logic_valve_cool)}</text>
+      <g class="lf-node${cls(stage2On, F.defrost || coolActive ? 'cool' : 'good')}">
+        <rect x="334" y="472" width="292" height="106" rx="12"/>
+        <text class="lf-h" x="348" y="494">${esc(i.logic_stage)} 2 · ${esc(hpName)}</text>
+        ${pill(530, 479, F.defrost ? i.modes.defrost : (stage2On ? i.running : i.exhaust_hp_off), F.defrost || (stage2On && coolActive) ? 'cool' : (stage2On ? 'good' : 'idle'))}
+        <text class="lf-t" x="348" y="520">${esc(i.logic_freq)}: <tspan class="lf-v">${esc(freqKey ? fmtSt(freqKey) : '–')}</tspan>${this._has('fan_speed') ? `  ·  ${esc(i.exhaust_hp_fan)}: <tspan class="lf-v">${esc(hpFanTxt)}</tspan>` : ''}</text>
+        <text class="lf-t" x="348" y="544">${this._has('charge_pump') ? `${esc(i.det.charge_pump)}: <tspan class="lf-v">${esc(chargePumpTxt)}</tspan>` : `${esc(i.return_short)}: <tspan class="lf-v">${esc(fmtT('return'))}</tspan>`}${this._has('charge_pump') && this._has('return') ? `  ·  ${esc(i.return_short)}: <tspan class="lf-v">${esc(fmtT('return'))}</tspan>` : ''}</text>
+        <text class="lf-sub" x="348" y="566">${esc(i.logic_can_all)}</text>
       </g>
 
-      <!-- Legend -->
+      <g class="lf-node${stage3On ? ' on heat' : F.heaterBlocked ? ' warn' : ''}">
+        <rect x="650" y="472" width="292" height="106" rx="12"/>
+        <text class="lf-h" x="664" y="494">${esc(i.logic_stage)} 3 · ${esc(i.logic_heater)}</text>
+        ${pill(846, 479, stage3On ? (Number.isFinite(heaterPwrKw) && heaterPwrKw > 0 ? `${this._fmt(heaterPwrKw, 1)} kW` : i.logic_active) : F.heaterBlocked ? i.logic_blocked : i.exhaust_hp_off, stage3On ? 'heat' : F.heaterBlocked ? 'warn' : 'idle')}
+        <text class="lf-t" x="664" y="520">${esc(i.det.supply_heater_temp)}: <tspan class="lf-v">${esc(fmtT('supply_heater_temp'))}</tspan></text>
+        <text class="lf-t" x="664" y="544">${this._has('heater_blocked')
+          ? `${esc(i.det.heater_blocked)}: <tspan class="lf-v">${esc(F.heaterBlocked ? i.logic_yes : i.logic_no)}</tspan>`
+          : (this._has('heater_power') ? `${esc(i.det.heater_power)}: <tspan class="lf-v">${esc(fmtSt('heater_power'))}</tspan>` : '')}</text>
+        <text class="lf-sub" x="664" y="566">${esc(i.logic_can_heat_dhw)}</text>
+      </g>
+
+      <!-- Compact Footer Legend -->
       <g class="lf-node legend">
-        <rect x="678" y="446" width="264" height="136" rx="12"/>
-        <circle cx="698" cy="476" r="5" fill="#22c55e"/>
-        <text class="lf-sub" x="712" y="480">${esc(i.logic_legend_active)}</text>
-        <circle cx="698" cy="508" r="5" fill="#f59e0b"/>
-        <text class="lf-sub" x="712" y="512">${esc(i.logic_legend_warn)}</text>
-        <circle cx="698" cy="540" r="5" fill="#64748b"/>
-        <text class="lf-sub" x="712" y="544">${esc(i.logic_legend_idle)}</text>
+        <rect x="18" y="592" width="924" height="26" rx="8"/>
+        <circle cx="38" cy="605" r="4.5" fill="#22c55e"/><text class="lf-sub" x="49" y="609">${esc(i.logic_legend_active)}</text>
+        <circle cx="222" cy="605" r="4.5" fill="#f97316"/><text class="lf-sub" x="233" y="609">${esc(i.logic_legend_charge)}</text>
+        <circle cx="422" cy="605" r="4.5" fill="#f59e0b"/><text class="lf-sub" x="433" y="609">${esc(i.logic_legend_warn)}</text>
+        <circle cx="622" cy="605" r="4.5" fill="#38bdf8"/><text class="lf-sub" x="633" y="609">${esc(i.logic_legend_cool)}</text>
+        <circle cx="798" cy="605" r="4.5" fill="#64748b"/><text class="lf-sub" x="809" y="609">${esc(i.logic_legend_idle)}</text>
       </g>
     </svg>`;
   }
@@ -14917,6 +14985,8 @@ HeatpumpFlowCard.styles = `
   .lf-pill.good text { fill: #86efac; }
   .lf-pill.cool rect { fill: color-mix(in srgb, ${hfcVar('cool')} 22%, transparent); stroke: ${hfcVar('cool')}; }
   .lf-pill.cool text { fill: #7dd3fc; }
+  .lf-pill.warn rect { fill: color-mix(in srgb, ${hfcVar('pv')} 20%, transparent); stroke: ${hfcVar('pv')}; }
+  .lf-pill.warn text { fill: #fde68a; }
   .lf-badge rect { stroke-width: 1; }
   .lf-badge text { font-size: 10.8px; font-weight: 600; }
   .lf-badge.warn rect { fill: color-mix(in srgb, ${hfcVar('pv')} 20%, transparent); stroke: ${hfcVar('pv')}; }
